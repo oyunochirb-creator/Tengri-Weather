@@ -10,10 +10,10 @@ import {
   MapPin,
   Search,
   User,
-  Wind,
 } from 'lucide-react';
 import { APP_ASSETS } from '@/lib/assets';
 import type { LangCode, ViewId } from '@/lib/weather-data';
+import { TengerLogo } from './TengerLogo';
 
 interface TopNavBarProps {
   activeView: ViewId;
@@ -57,14 +57,13 @@ export function TopNavBar({
       <header className="sticky top-0 z-40 w-full bg-surface/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-outline-variant/25 dark:border-slate-800">
         {/* Desktop Header */}
         <div className="hidden md:flex max-w-[1440px] mx-auto items-center justify-between gap-8 px-6 h-16">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Colorful Brand Emblem with Traditional Mongolian Script */}
           <button
             type="button"
             onClick={() => onSelectView('dashboard')}
-            className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-on-surface dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg px-1 py-1"
+            className="flex items-center whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl px-1 py-0.5 transition-transform hover:scale-[1.02] active:scale-[0.98]"
           >
-            <Wind className="w-5 h-5 text-primary dark:text-blue-400" aria-hidden="true" />
-            <span>Tenger Weather</span>
+            <TengerLogo />
           </button>
 
           {/* Zone 2: 5 Single-Line Navigation Links */}
@@ -121,21 +120,31 @@ export function TopNavBar({
         </div>
 
         {/* Mobile Compact Header (< 15% cap) */}
-        <div className="flex md:hidden items-center justify-between px-4 h-14">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="flex items-center gap-2 min-h-[44px] text-on-surface dark:text-slate-100 font-bold text-base whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <MapPin className="w-5 h-5 text-primary dark:text-blue-400" aria-hidden="true" />
-            <span className="truncate max-w-[190px]">
-              {activeView === 'map'
-                ? lang === 'mn'
-                  ? 'Монгол Улс'
-                  : 'Mongolia'
-                : activeCityName}
-            </span>
-          </button>
+        <div className="flex md:hidden items-center justify-between px-3 h-14 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => onSelectView('dashboard')}
+              aria-label="Tenger Weather"
+              className="shrink-0 cursor-pointer rounded-xl"
+            >
+              <TengerLogo compact />
+            </button>
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="flex items-center gap-1.5 min-h-[44px] text-on-surface dark:text-slate-100 font-bold text-sm whitespace-nowrap min-w-0 cursor-pointer"
+            >
+              <MapPin className="w-4 h-4 text-primary dark:text-blue-400 shrink-0" aria-hidden="true" />
+              <span className="truncate max-w-[140px]">
+                {activeView === 'map'
+                  ? lang === 'mn'
+                    ? 'Монгол Улс'
+                    : 'Mongolia'
+                  : activeCityName}
+              </span>
+            </button>
+          </div>
 
           <div className="flex items-center gap-1">
             <button

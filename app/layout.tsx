@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import {
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+  Noto_Sans_Mongolian,
+} from 'next/font/google';
 import './globals.css';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -13,6 +17,13 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin', 'cyrillic'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
+const notoSansMongolian = Noto_Sans_Mongolian({
+  subsets: ['mongolian'],
+  weight: '400',
+  variable: '--font-mongolian',
   display: 'swap',
 });
 
@@ -42,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="mn"
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} ${notoSansMongolian.variable}`}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning className="min-h-screen antialiased selection:bg-primary selection:text-on-primary">
