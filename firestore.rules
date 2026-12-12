@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAqiLevel(level) {
+      return level is string &&
+        level.size() >= 3 &&
+        level.size() <= 20 &&
+        level in ['clean', 'normal', 'moderate', 'polluted', 'bad', 'hazardous'];
+    }
+
+    function isValidAirCache(data) {
+      return data.keys().hasAll(['stations', 'avgAqi', 'level', 'updatedAt']) &&
+        data.keys().hasOnly(['stations', 'avgAqi', 'level', 'updatedAt']) &&
+        data.stations is list &&
+        data.stations.size() > 0 &&
+        data.stations.size() <= 100 &&
+        data.stations[0] is map &&
+        (data.avgAqi is int || data.avgAqi is float) &&
+        data.avgAqi >= 0 &&
+        data.avgAqi <= 2000 &&
+        isValidAqiLevel(data.level) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAirReading(data) {
+      return data.keys().hasAll(['avgAqi', 'level', 'stationCount', 'at']) &&
+        data.keys().hasOnly(['avgAqi', 'level', 'stationCount', 'at']) &&
+        (data.avgAqi is int || data.avgAqi is float) &&
+        data.avgAqi >= 0 &&
+        data.avgAqi <= 2000 &&
+        isValidAqiLevel(data.level) &&
+        data.stationCount is int &&
+        data.stationCount > 0 &&
+        data.stationCount <= 100 &&
+        data.at == request.time;
+    }
+
+    // Global Safety Net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Ulaanbaatar AQI cache document: strictly cache/latest with schema + serverTimestamp check
+    match /cache/{cacheId} {
+      allow get: if isValidId(cacheId) && cacheId == 'latest';
+      allow list: if false;
+      allow create: if isValidId(cacheId) && cacheId == 'latest' && isValidAirCache(incoming());
+      allow update: if isValidId(cacheId) &&
+        cacheId == 'latest' &&
+        isValidAirCache(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['stations', 'avgAqi', 'level', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 24-hour AQI reading snapshots: append-only with schema + serverTimestamp check & bounded list queries
+    match /readings/{readingId} {
+      allow get: if isValidId(readingId);
+      allow list: if request.query.limit != null && request.query.limit <= 200;
+      allow create: if isValidId(readingId) && isValidAirReading(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

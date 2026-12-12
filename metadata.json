@@ -1,0 +1,8 @@
+{
+  "name": "Tenger Weather",
+  "description": "Улаанбаатарын агаарын бохирдлын хяналт ба цаг агаарын нэгдсэн систем — Tenger Weather & AQI Monitor",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

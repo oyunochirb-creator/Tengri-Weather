@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="mn"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tenger Weather - Profile &amp; Vibe</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#747479",
+            "surface-dim": "#d9dade",
+            "on-error-container": "#93000a",
+            "surface-container": "#ededf2",
+            "tertiary-fixed-dim": "#c6c6cb",
+            "on-secondary-fixed": "#2d1600",
+            "on-tertiary-container": "#fefcff",
+            "on-surface": "#1a1c1f",
+            "primary-fixed": "#d8e2ff",
+            "tertiary": "#5b5c60",
+            "inverse-surface": "#2e3034",
+            "on-primary": "#ffffff",
+            "surface-tint": "#005bc1",
+            "surface": "#f9f9fe",
+            "surface-bright": "#f9f9fe",
+            "on-primary-fixed": "#001a41",
+            "on-tertiary": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#6a3b00",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#1a1c1f",
+            "outline": "#717786",
+            "primary-container": "#0070eb",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "surface-container-highest": "#e2e2e7",
+            "background": "#f9f9fe",
+            "outline-variant": "#c1c6d7",
+            "on-primary-container": "#fefcff",
+            "on-tertiary-fixed": "#1a1b1f",
+            "on-surface-variant": "#414755",
+            "secondary-fixed": "#ffdcbf",
+            "tertiary-fixed": "#e3e2e7",
+            "inverse-primary": "#adc6ff",
+            "surface-container-high": "#e8e8ed",
+            "primary": "#0058bc",
+            "on-primary-fixed-variant": "#004493",
+            "on-secondary": "#ffffff",
+            "error": "#ba1a1a",
+            "on-secondary-container": "#633700",
+            "secondary-fixed-dim": "#ffb874",
+            "inverse-on-surface": "#f0f0f5",
+            "secondary-container": "#fe9400",
+            "secondary": "#8c5000",
+            "on-tertiary-fixed-variant": "#46464b",
+            "surface-variant": "#e2e2e7",
+            "surface-container-low": "#f3f3f8"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "24px",
+            "space-xl": "32px",
+            "gutter": "16px",
+            "space-xs": "4px",
+            "space-md": "16px",
+            "space-lg": "24px",
+            "space-sm": "8px"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["13px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["17px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["15px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+            "headline-md": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<!-- Google Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface h-full flex flex-col antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface text-primary dark:text-inverse-primary docked full-width top-0 sticky z-40 bg-surface dark:bg-surface">
+<div class="flex justify-between items-center w-full px-gutter py-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-headline-sm" data-icon="air">air</span>
+<h1 class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface">Өнөөдөр</h1>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Settings" class="p-space-sm rounded-full hover:bg-surface-variant dark:hover:bg-inverse-surface transition-all duration-200 text-on-surface-variant">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 overflow-y-auto pb-24 px-gutter pt-space-md max-w-2xl mx-auto w-full space-y-space-lg">
+<!-- User Profile Header Card -->
+<section class="bg-surface-container-low rounded-xl p-space-lg border border-outline-variant/20 flex items-center gap-space-md">
+<div class="relative">
+<div class="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-headline-sm font-headline-sm shadow-sm overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional digital portrait of a Mongolian meteorology researcher with a friendly smile, set against a pristine minimalist white studio background with soft natural lighting and subtle blue accent tones representing clean air data." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAT0F0HEbc3tKnXe0UptKIHTTEAwC_NLuIG8MUMZqs3hAOqXgYqngjZBk0rdWZh_ubLdBRr6d0-RZCRck22ZVp3mww7k9Sm-uf2iNOvwNMm-t65DYYhJlbtlcmQCQ8qdZukA7s_cIWKCi7hh7L293UgBLADCYTOOdawtHbGcxRzzNJvOsZdDZ2RcuHAffoNFDNQpfEjjAKlVa4HSSpQsOKfImKvKJ6Z8LK9zy4sJff0"/>
+</div>
+<div class="absolute bottom-0 right-0 w-4 h-4 bg-secondary-container rounded-full border-2 border-surface"></div>
+</div>
+<div class="flex-1">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Бат-Эрдэнэ Д.</h2>
+<p class="text-body-sm text-on-surface-variant">baterdene@tenger.mn</p>
+<span class="inline-block mt-space-xs px-space-sm py-0.5 bg-primary-fixed text-on-primary-fixed text-label-sm rounded-full font-medium">Премиум хэрэглэгч</span>
+</div>
+</section>
+<!-- VIBE Section -->
+<section class="space-y-space-md">
+<div class="flex justify-between items-center">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">VIBE загвар</h3>
+<p class="text-body-sm text-on-surface-variant">Аппликейшны харагдах байдал, дүрслэлийн хэв маягийг сонгох</p>
+</div>
+<span class="material-symbols-outlined text-primary" data-icon="palette">palette</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-space-sm">
+<!-- Vibe Option 1 -->
+<label class="cursor-pointer group">
+<input checked="" class="peer sr-only" name="vibe_style" type="radio-group"/>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/30 peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all duration-200 hover:bg-surface-container flex flex-col items-center text-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="brush">brush</span>
+</div>
+<div>
+<span class="block text-body-md font-medium text-on-surface">2D Cartoon</span>
+<span class="text-label-sm text-on-surface-variant">Хөгжилтэй, тод өнгө</span>
+</div>
+</div>
+</label>
+<!-- Vibe Option 2 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="vibe_style" type="radio-group"/>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/30 peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all duration-200 hover:bg-surface-container flex flex-col items-center text-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div>
+<span class="block text-body-md font-medium text-on-surface">Anime</span>
+<span class="text-label-sm text-on-surface-variant">Япон хэв маяг</span>
+</div>
+</div>
+</label>
+<!-- Vibe Option 3 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="vibe_style" type="radio-group"/>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/30 peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all duration-200 hover:bg-surface-container flex flex-col items-center text-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="layers">layers</span>
+</div>
+<div>
+<span class="block text-body-md font-medium text-on-surface">Paper Cutout</span>
+<span class="text-label-sm text-on-surface-variant">Цаасан хайчилбар</span>
+</div>
+</div>
+</label>
+<!-- Vibe Option 4 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="vibe_style" type="radio-group"/>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/30 peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all duration-200 hover:bg-surface-container flex flex-col items-center text-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="toys">toys</span>
+</div>
+<div>
+<span class="block text-body-md font-medium text-on-surface">Claymation</span>
+<span class="text-label-sm text-on-surface-variant">Шавар урлал</span>
+</div>
+</div>
+</label>
+<!-- Vibe Option 5 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="vibe_style" type="radio-group"/>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/30 peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all duration-200 hover:bg-surface-container flex flex-col items-center text-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="texture">texture</span>
+</div>
+<div>
+<span class="block text-body-md font-medium text-on-surface">Felt Animation</span>
+<span class="text-label-sm text-on-surface-variant">Эсгий бүтээл</span>
+</div>
+</div>
+</label>
+<!-- Vibe Option 6 -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="vibe_style" type="radio-group"/>
+<div class="p-space-md rounded-xl bg-surface-container-low border border-outline-variant/30 peer-checked:border-primary peer-checked:bg-primary-fixed/20 transition-all duration-200 hover:bg-surface-container flex flex-col items-center text-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="stitching">arrow_upload_progress</span>
+</div>
+<div>
+<span class="block text-body-md font-medium text-on-surface">Embroidery</span>
+<span class="text-label-sm text-on-surface-variant">Хатгамал хэв маяг</span>
+</div>
+</div>
+</label>
+</div>
+</section>
+<!-- Preferences & Settings Section -->
+<section class="space-y-space-md">
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Тохиргоо</h3>
+<div class="bg-surface-container-low rounded-xl border border-outline-variant/20 divide-y divide-outline-variant/10 overflow-hidden">
+<!-- Language Selector -->
+<div class="flex items-center justify-between p-space-md hover:bg-surface-container transition-all duration-200">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="language">language</span>
+<div>
+<span class="block text-body-md font-medium text-on-surface">Хэл / Language</span>
+<span class="text-body-sm text-on-surface-variant">Монгол (Халх)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- Temperature Units -->
+<div class="flex items-center justify-between p-space-md hover:bg-surface-container transition-all duration-200">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="thermostat">thermostat</span>
+<div>
+<span class="block text-body-md font-medium text-on-surface">Температурын нэгж</span>
+<span class="text-body-sm text-on-surface-variant">Цельсий (°C)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- Notifications -->
+<div class="flex items-center justify-between p-space-md hover:bg-surface-container transition-all duration-200">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="notifications">notifications</span>
+<div>
+<span class="block text-body-md font-medium text-on-surface">Мэдэгдэл</span>
+<span class="text-body-sm text-on-surface-variant">Цаг агаарын сэрэмжлүүлэг асаалттай</span>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- Support & About -->
+<section class="space-y-space-md">
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Бусад</h3>
+<div class="bg-surface-container-low rounded-xl border border-outline-variant/20 divide-y divide-outline-variant/10 overflow-hidden">
+<a class="flex items-center justify-between p-space-md hover:bg-surface-container transition-all duration-200" href="#">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="help">help</span>
+<span class="text-body-md font-medium text-on-surface">Тусламж &amp; Дэмжлэг</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
+</a>
+<a class="flex items-center justify-between p-space-md hover:bg-surface-container transition-all duration-200" href="#">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="info">info</span>
+<span class="text-body-md font-medium text-on-surface">Аппын тухай</span>
+</div>
+<span class="text-body-sm text-on-surface-variant">v2.4.0</span>
+</a>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter py-space-xs border-t border-outline-variant/20 dark:border-outline-variant/20 bg-surface-container-low dark:bg-surface-container-low">
+<!-- Inactive Item -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-md py-space-xs hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="today">today</span>
+<span class="text-label-sm font-label-sm mt-space-xs">Өнөөдөр</span>
+</a>
+<!-- Inactive Item -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-md py-space-xs hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="text-label-sm font-label-sm mt-space-xs">Газрын зураг</span>
+</a>
+<!-- Inactive Item -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-md py-space-xs hover:text-on-surface dark:hover:text-inverse-on-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="lightbulb">lightbulb</span>
+<span class="text-label-sm font-label-sm mt-space-xs">Зөвлөгөө</span>
+</a>
+<!-- Active Item (Profile context mapped to Bar's last tab 'Бараа' / or serving as the profile anchor) -->
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-xl px-space-md py-space-xs transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="shopping_bag" style="font-variation-settings: 'FILL' 1;">shopping_bag</span>
+<span class="text-label-sm font-label-sm mt-space-xs font-bold">Бараа</span>
+</a>
+</nav>
+</body></html>

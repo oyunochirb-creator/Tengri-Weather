@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html class="" lang="mn"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tenger Weather</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#0058bc",
+            "secondary-container": "#fe9400",
+            "primary-container": "#0070eb",
+            "on-surface": "#1a1c1f",
+            "on-primary": "#ffffff",
+            "primary-fixed-dim": "#adc6ff",
+            "on-error": "#ffffff",
+            "surface-dim": "#d9dade",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#ffb874",
+            "inverse-surface": "#2e3034",
+            "tertiary-fixed": "#e3e2e7",
+            "on-tertiary-fixed-variant": "#46464b",
+            "on-secondary-fixed": "#2d1600",
+            "tertiary-fixed-dim": "#c6c6cb",
+            "error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#004493",
+            "on-tertiary-container": "#fefcff",
+            "background": "#f9f9fe",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#6a3b00",
+            "tertiary": "#5b5c60",
+            "tertiary-container": "#747479",
+            "error": "#ba1a1a",
+            "surface-container": "#ededf2",
+            "on-error-container": "#93000a",
+            "outline-variant": "#c1c6d7",
+            "inverse-on-surface": "#f0f0f5",
+            "surface-container-low": "#f3f3f8",
+            "on-primary-fixed": "#001a41",
+            "surface-container-high": "#e8e8ed",
+            "secondary-fixed": "#ffdcbf",
+            "inverse-primary": "#adc6ff",
+            "on-primary-container": "#fefcff",
+            "primary-fixed": "#d8e2ff",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#8c5000",
+            "surface-container-highest": "#e2e2e7",
+            "surface-tint": "#005bc1",
+            "outline": "#717786",
+            "on-secondary-container": "#633700",
+            "surface-bright": "#f9f9fe",
+            "surface": "#f9f9fe",
+            "on-background": "#1a1c1f",
+            "surface-variant": "#e2e2e7",
+            "on-tertiary-fixed": "#1a1b1f",
+            "on-surface-variant": "#414755"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "3.5rem",
+            "space-xs": "0.375rem",
+            "space-md": "1.25rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-sm": "0.75rem",
+            "space-lg": "2rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+            "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+            "body-md": ["15px", {"lineHeight": "22px", "fontWeight": "400"}],
+            "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "500"}],
+            "body-lg-bold": ["18px", {"lineHeight": "28px", "fontWeight": "600"}],
+            "headline-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+            "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+            "headline-xl": ["56px", {"lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "label-sm": ["11px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-background font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen relative overflow-x-hidden">
+<!-- Atmospheric Background Gradient & Glass Effects -->
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gradient-to-br from-blue-100/60 via-indigo-50/30 to-transparent rounded-full blur-3xl"></div>
+<div class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-gradient-to-tl from-sky-100/50 to-transparent rounded-full blur-3xl"></div>
+</div>
+<!-- TopAppBar Component -->
+<header class="bg-surface/80 backdrop-blur-xl sticky top-0 z-40 border-b border-surface-variant/40 shadow-sm">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>location_on</span>
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface">Улаанбаатар</span>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-variant/50 transition-colors active:scale-95 transition-transform text-on-surface">
+<span class="material-symbols-outlined">search</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas Content -->
+<main class="relative z-10 max-w-md mx-auto px-4 pt-6 pb-32 space-y-6">
+<!-- Hero Weather Status -->
+<section class="flex flex-col items-center text-center py-6">
+<div class="w-24 h-24 mb-4 flex items-center justify-center rounded-3xl bg-surface-container-lowest backdrop-blur-xl border border-surface-variant/40 shadow-[0_20px_40px_-15px_rgba(37,99,235,0.15)]">
+<span class="material-symbols-outlined text-4xl text-primary" style='font-variation-settings: "FILL" 1;'>ac_unit</span>
+</div>
+<h1 class="text-headline-xl font-headline-xl tracking-tight text-on-surface mb-1">-12°C</h1>
+<p class="text-headline-sm font-headline-sm text-secondary mb-2">Цас орж байна</p>
+<div class="flex items-center gap-3 text-body-sm font-body-sm text-on-surface-variant bg-surface-container/60 backdrop-blur-md px-4 py-1.5 rounded-full border border-surface-variant/40">
+<span>Мэдрэгдэх температур -16°C</span><span class="text-surface-variant">•</span><span class="text-amber-600 font-bold">AQI 185 Бохирдолтой</span>
+</div>
+</section>
+<!-- Smart Recommendations Section -->
+<section class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-xl p-4 border border-surface-variant/40 shadow-sm space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-label-lg font-label-lg text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm text-primary">recommend</span>
+Зөвлөмж ба анхааруулга
+</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- Cold weather recommendation -->
+<div class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low/60 backdrop-blur-md border border-surface-variant/30">
+<div class="p-2 rounded-lg bg-blue-500/10 text-primary">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>checkroom</span>
+</div>
+<div class="flex-1">
+<h4 class="text-label-lg font-label-lg font-bold text-on-surface">Дулаан хувцаслаарай</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Хүйтэн тул малгай, ороолт, бээлийгээ мартаарай.</p>
+</div>
+</div>
+<!-- Air Quality / Mask recommendation -->
+<div class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low/60 backdrop-blur-md border border-surface-variant/30">
+<div class="p-2 rounded-lg bg-amber-500/10 text-amber-600">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>masks</span>
+</div>
+<div class="flex-1">
+<h4 class="text-label-lg font-label-lg font-bold text-on-surface">N95 амны хаалт зүүх</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Агаарын чанар муу байгаа тул гадаа явахдаа анхаарна уу.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Hourly Weather Forecast Horizontal Scroll -->
+<section class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-xl p-4 border border-surface-variant/40 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<span class="text-label-lg font-label-lg text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm">schedule</span>
+          Цаг агаарын урьдчилсан төлөв
+        </span>
+</div>
+<div class="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
+<div class="flex flex-col items-center justify-center p-3 rounded-xl bg-primary-container text-on-primary-container min-w-[70px] shadow-sm">
+<span class="text-label-sm font-label-sm mb-2 opacity-90">одоо</span>
+<span class="material-symbols-outlined mb-2 text-xl" style='font-variation-settings: "FILL" 1;'>ac_unit</span>
+<span class="text-label-lg font-label-lg font-bold">-12°</span>
+</div>
+<div class="flex flex-col items-center justify-center p-3 rounded-xl bg-surface-container-low/60 backdrop-blur-md text-on-surface min-w-[70px] border border-surface-variant/30 hover:bg-surface-container transition-colors">
+<span class="text-label-sm font-label-sm mb-2 text-on-surface-variant">14 цаг</span>
+<span class="material-symbols-outlined mb-2 text-xl text-primary">ac_unit</span>
+<span class="text-label-lg font-label-lg font-bold">-11°</span>
+</div>
+<div class="flex flex-col items-center justify-center p-3 rounded-xl bg-surface-container-low/60 backdrop-blur-md text-on-surface min-w-[70px] border border-surface-variant/30 hover:bg-surface-container transition-colors">
+<span class="text-label-sm font-label-sm mb-2 text-on-surface-variant">15 цаг</span>
+<span class="material-symbols-outlined mb-2 text-xl text-primary">cloud</span>
+<span class="text-label-lg font-label-lg font-bold">-12°</span>
+</div>
+<div class="flex flex-col items-center justify-center p-3 rounded-xl bg-surface-container-low/60 backdrop-blur-md text-on-surface min-w-[70px] border border-surface-variant/30 hover:bg-surface-container transition-colors">
+<span class="text-label-sm font-label-sm mb-2 text-on-surface-variant">16 цаг</span>
+<span class="material-symbols-outlined mb-2 text-xl text-primary">cloud</span>
+<span class="text-label-lg font-label-lg font-bold">-13°</span>
+</div>
+<div class="flex flex-col items-center justify-center p-3 rounded-xl bg-surface-container-low/60 backdrop-blur-md text-on-surface min-w-[70px] border border-surface-variant/30 hover:bg-surface-container transition-colors">
+<span class="text-label-sm font-label-sm mb-2 text-on-surface-variant">17 цаг</span>
+<span class="material-symbols-outlined mb-2 text-xl text-primary">light_mode</span>
+<span class="text-label-lg font-label-lg font-bold">-15°</span>
+</div>
+</div>
+</section>
+<!-- Metrics Bento Grid -->
+<div class="grid grid-cols-2 gap-4">
+<!-- Wind Speed Card -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-xl p-4 border border-surface-variant/40 shadow-sm flex flex-col justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant mb-3">
+<span class="material-symbols-outlined text-primary">air</span>
+<span class="text-label-sm font-label-sm">Салхины хурд</span>
+</div>
+<div>
+<div class="text-headline-md font-headline-md text-on-surface mb-1">12 <span class="text-body-md font-body-md text-on-surface-variant">км/ц</span></div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Баруун хойноос</p>
+</div>
+</div>
+<!-- Humidity Card -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-xl p-4 border border-surface-variant/40 shadow-sm flex flex-col justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant mb-3">
+<span class="material-symbols-outlined text-primary">humidity_percentage</span>
+<span class="text-label-sm font-label-sm">Чийгшил</span>
+</div>
+<div>
+<div class="text-headline-md font-headline-md text-on-surface mb-1">85%</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Хэвийн</p>
+</div>
+</div>
+<!-- Air Pressure Card -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-xl p-4 border border-surface-variant/40 shadow-sm flex flex-col justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant mb-3">
+<span class="material-symbols-outlined text-primary">speed</span>
+<span class="text-label-sm font-label-sm">Агаарын даралт</span>
+</div>
+<div>
+<div class="text-headline-md font-headline-md text-on-surface mb-1">1014 <span class="text-body-md font-body-md text-on-surface-variant">гПа</span></div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Тогтвортой</p>
+</div>
+</div>
+<!-- UV Index Card -->
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-xl p-4 border border-surface-variant/40 shadow-sm flex flex-col justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant mb-3">
+<span class="material-symbols-outlined text-primary">wb_sunny</span>
+<span class="text-label-sm font-label-sm">Хэт ягаан туяа</span>
+</div>
+<div>
+<div class="text-headline-md font-headline-md text-on-surface mb-1">1 / 10</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Бага түвшин</p>
+</div>
+</div>
+</div>
+<!-- Sunrise & Sunset Cards -->
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-xl p-4 border border-surface-variant/40 shadow-sm flex items-center gap-3">
+<div class="p-2.5 rounded-xl bg-amber-500/10 text-amber-600">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>wb_twilight</span>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Наран ургах</span>
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface">08:15</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest/80 backdrop-blur-xl rounded-xl p-4 border border-surface-variant/40 shadow-sm flex items-center gap-3">
+<div class="p-2.5 rounded-xl bg-orange-500/10 text-orange-600">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>nights_stay</span>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Наран жаргах</span>
+<span class="text-headline-sm font-headline-sm font-bold text-on-surface">17:30</span>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar Component -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 max-w-md mx-auto right-0 bg-surface/80 backdrop-blur-2xl border-t border-surface-variant/40 shadow-[0_-20px_40px_-15px_rgba(37,99,235,0.1)] rounded-t-3xl">
+<!-- Active State: Home -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-2xl px-4 py-1.5 active:scale-95 transition-transform shadow-sm" href="#">
+<span class="material-symbols-outlined text-xl" style='font-variation-settings: "FILL" 1;'>home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Home</span>
+</a>
+<!-- Inactive States -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-on-surface transition-colors active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-xl">calendar_today</span>
+<span class="text-label-sm font-label-sm mt-0.5">Forecast</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-on-surface transition-colors active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-xl">map</span>
+<span class="text-label-sm font-label-sm mt-0.5">Map</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1.5 hover:text-on-surface transition-colors active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined text-xl">person</span>
+<span class="text-label-sm font-label-sm mt-0.5">Profile</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "AirStation": {
+      "title": "AirStation",
+      "description": "Normalized air quality monitoring station snapshot computed from WAQI bounds data.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Normalized station identifier."
+        },
+        "uid": {
+          "type": "number",
+          "description": "WAQI numeric station UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Raw station display name from WAQI."
+        },
+        "nameMn": {
+          "type": "string",
+          "description": "Mongolian station display name."
+        },
+        "nameEn": {
+          "type": "string",
+          "description": "English station display name."
+        },
+        "districtMn": {
+          "type": "string",
+          "description": "Mongolian district or area label."
+        },
+        "districtEn": {
+          "type": "string",
+          "description": "English district or area label."
+        },
+        "aqi": {
+          "type": "number",
+          "description": "Numeric Air Quality Index value."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["clean", "normal", "moderate", "polluted", "bad", "hazardous"],
+          "description": "Computed AQI severity level key."
+        },
+        "levelMn": {
+          "type": "string",
+          "description": "Computed Mongolian AQI severity label."
+        },
+        "levelEn": {
+          "type": "string",
+          "description": "Computed English AQI severity label."
+        },
+        "lat": {
+          "type": "number",
+          "description": "Station latitude."
+        },
+        "lon": {
+          "type": "number",
+          "description": "Station longitude."
+        },
+        "mapX": {
+          "type": "number",
+          "description": "Normalized horizontal map percentage (0-100)."
+        },
+        "mapY": {
+          "type": "number",
+          "description": "Normalized vertical map percentage (0-100)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Station measurement timestamp."
+        }
+      },
+      "required": ["id", "uid", "name", "aqi", "level", "lat", "lon"]
+    },
+    "AirCacheLatest": {
+      "title": "AirCacheLatest",
+      "description": "Cached Ulaanbaatar AQI summary stored at cache/latest with serverTimestamp.",
+      "type": "object",
+      "properties": {
+        "stations": {
+          "type": "array",
+          "description": "All active Ulaanbaatar stations with computed AQI levels."
+        },
+        "avgAqi": {
+          "type": "number",
+          "description": "Mean AQI across all active Ulaanbaatar stations."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["clean", "normal", "moderate", "polluted", "bad", "hazardous"],
+          "description": "City-wide AQI severity level key."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore serverTimestamp of when cache/latest was updated."
+        }
+      },
+      "required": ["stations", "avgAqi", "level", "updatedAt"]
+    },
+    "AirReading": {
+      "title": "AirReading",
+      "description": "Historical city-wide AQI snapshot stored at readings/{autoId} with serverTimestamp.",
+      "type": "object",
+      "properties": {
+        "avgAqi": {
+          "type": "number",
+          "description": "City average AQI at reading time."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["clean", "normal", "moderate", "polluted", "bad", "hazardous"],
+          "description": "City-wide AQI level key at reading time."
+        },
+        "stationCount": {
+          "type": "number",
+          "description": "Number of valid WAQI stations included in the reading."
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore serverTimestamp of the reading."
+        }
+      },
+      "required": ["avgAqi", "level", "stationCount", "at"]
+    }
+  },
+  "firestore": {
+    "/cache/{cacheId}": {
+      "schema": {
+        "$ref": "#/entities/AirCacheLatest"
+      },
+      "description": "Cache document (cache/latest) holding stations, avgAqi, level, and updatedAt."
+    },
+    "/readings/{readingId}": {
+      "schema": {
+        "$ref": "#/entities/AirReading"
+      },
+      "description": "Append-only time-series snapshots for 24-hour AQI trend charts."
+    }
+  }
+}

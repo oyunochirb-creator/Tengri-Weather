@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html lang="mn"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Улаанбаатарын агаарын бохирдлын хяналтын нэгдсэн систем</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+              "surface": "#f9f9fe",
+              "primary-fixed-dim": "#adc6ff",
+              "on-secondary-container": "#633700",
+              "on-secondary-fixed-variant": "#6a3b00",
+              "surface-container-lowest": "#ffffff",
+              "surface-bright": "#f9f9fe",
+              "surface-dim": "#d9dade",
+              "on-primary-fixed": "#001a41",
+              "tertiary-container": "#747479",
+              "surface-variant": "#e2e2e7",
+              "on-tertiary": "#ffffff",
+              "secondary-container": "#fe9400",
+              "primary-container": "#0070eb",
+              "on-error": "#ffffff",
+              "inverse-primary": "#adc6ff",
+              "on-secondary": "#ffffff",
+              "on-secondary-fixed": "#2d1600",
+              "on-error-container": "#93000a",
+              "on-surface": "#1a1c1f",
+              "on-tertiary-fixed-variant": "#46464b",
+              "secondary-fixed-dim": "#ffb874",
+              "on-tertiary-fixed": "#1a1b1f",
+              "on-tertiary-container": "#fefcff",
+              "on-primary-container": "#fefcff",
+              "outline-variant": "#c1c6d7",
+              "surface-container-high": "#e8e8ed",
+              "secondary": "#8c5000",
+              "tertiary-fixed": "#e3e2e7",
+              "on-surface-variant": "#414755",
+              "error-container": "#ffdad6",
+              "secondary-fixed": "#ffdcbf",
+              "inverse-surface": "#2e3034",
+              "inverse-on-surface": "#f0f0f5",
+              "on-background": "#1a1c1f",
+              "error": "#ba1a1a",
+              "surface-container-low": "#f3f3f8",
+              "surface-container": "#ededf2",
+              "outline": "#717786",
+              "tertiary": "#5b5c60",
+              "surface-container-highest": "#e2e2e7",
+              "on-primary": "#ffffff",
+              "primary": "#0058bc",
+              "background": "#f9f9fe",
+              "tertiary-fixed-dim": "#c6c6cb",
+              "on-primary-fixed-variant": "#004493",
+              "surface-tint": "#005bc1",
+              "primary-fixed": "#d8e2ff"
+            },
+            "borderRadius": {
+              "DEFAULT": "0.25rem",
+              "lg": "0.5rem",
+              "xl": "0.75rem",
+              "full": "9999px"
+            },
+            "spacing": {
+              "space-xs": "4px",
+              "gutter": "16px",
+              "space-lg": "24px",
+              "space-sm": "8px",
+              "space-md": "16px",
+              "space-xl": "32px",
+              "margin": "24px"
+            },
+            "fontFamily": {
+              "body-md": ["Inter"],
+              "headline-lg": ["Inter"],
+              "body-sm": ["Inter"],
+              "headline-md": ["Inter"],
+              "headline-sm": ["Inter"],
+              "label-lg": ["Inter"],
+              "label-sm": ["Inter"],
+              "body-lg": ["Inter"]
+            },
+            "fontSize": {
+              "body-md": ["15px", { "lineHeight": "20px", "fontWeight": "400" }],
+              "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+              "body-sm": ["13px", { "lineHeight": "16px", "fontWeight": "400" }],
+              "headline-md": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+              "headline-sm": ["20px", { "lineHeight": "24px", "fontWeight": "600" }],
+              "label-lg": ["13px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+              "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "500" }],
+              "body-lg": ["17px", { "lineHeight": "24px", "fontWeight": "400" }]
+            }
+          }
+        }
+      }
+    </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased selection:bg-primary selection:text-on-primary">
+<!-- TopAppBar -->
+<header class="bg-surface text-on-surface docked full-width top-0 sticky z-40 flex justify-between items-center w-full px-gutter py-space-sm border-b border-outline-variant/10">
+<div class="flex items-center space-x-space-sm">
+<span class="material-symbols-outlined text-primary text-headline-sm">air</span>
+<h1 class="text-headline-sm font-headline-sm text-on-surface">Өнөөдөр</h1>
+</div>
+<div class="hidden md:flex items-center space-x-space-lg">
+<span class="text-body-md text-on-surface-variant">Улаанбаатар хот, Монгол Улс</span>
+<div class="flex items-center space-x-space-sm bg-surface-container px-space-md py-space-xs rounded-xl border border-outline-variant/20">
+<span class="material-symbols-outlined text-outline">schedule</span>
+<span class="text-body-sm font-body-sm text-on-surface">Шинэчлэгдсэн: 14:00</span>
+</div>
+</div>
+</header>
+<!-- Main Content Grid -->
+<main class="max-w-[1440px] mx-auto p-gutter md:p-margin grid grid-cols-1 md:grid-cols-12 gap-space-lg">
+<!-- Left Column: Stations List & Cleanest Stations -->
+<section class="md:col-span-3 flex flex-col space-y-space-lg">
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/20 flex flex-col space-y-space-md">
+<div class="flex justify-between items-center">
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Станцууд</h2>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Бүгд (12)</span>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-body-md">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg pl-10 pr-space-md py-space-xs text-body-md text-on-surface focus:outline-none focus:border-primary" placeholder="Станц хайх..." type="text"/>
+</div>
+<div class="flex flex-col space-y-space-xs max-h-[320px] overflow-y-auto pr-space-xs">
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low border border-outline-variant/10">
+<div>
+<p class="text-body-md font-body-md text-on-surface">Баруун 4 зам</p>
+<p class="text-body-sm text-on-surface-variant">Төв район</p>
+</div>
+<span class="px-space-sm py-space-xs bg-error-container text-on-error-container rounded font-label-sm">185</span>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low border border-transparent transition-all">
+<div>
+<p class="text-body-md font-body-md text-on-surface">Монгол Улсын Их Сургууль</p>
+<p class="text-body-sm text-on-surface-variant">Сүхбаатар дүүрэг</p>
+</div>
+<span class="px-space-sm py-space-xs bg-secondary-fixed text-on-secondary-fixed rounded font-label-sm">112</span>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low border border-transparent transition-all">
+<div>
+<p class="text-body-md font-body-md text-on-surface">Мишээл Экспо</p>
+<p class="text-body-sm text-on-surface-variant">Хан-Уул дүүрэг</p>
+</div>
+<span class="px-space-sm py-space-xs bg-primary-fixed text-on-primary-fixed rounded font-label-sm">68</span>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low border border-transparent transition-all">
+<div>
+<p class="text-body-md font-body-md text-on-surface">Бөхийн өргөө</p>
+<p class="text-body-sm text-on-surface-variant">Баянзүрх дүүрэг</p>
+</div>
+<span class="px-space-sm py-space-xs bg-error-container text-on-error-container rounded font-label-sm">194</span>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg hover:bg-surface-container-low border border-transparent transition-all">
+<div>
+<p class="text-body-md font-body-md text-on-surface">3, 4 дүгээр хороолол</p>
+<p class="text-body-sm text-on-surface-variant">Баянгол дүүрэг</p>
+</div>
+<span class="px-space-sm py-space-xs bg-secondary-fixed text-on-secondary-fixed rounded font-label-sm">145</span>
+</div>
+</div>
+</div>
+<!-- Cleanest Stations Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/20 flex flex-col space-y-space-md">
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Хамгийн цэвэр станцууд</h3>
+<div class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-lg">
+<div class="flex items-center space-x-space-sm">
+<span class="material-symbols-outlined text-primary">eco</span>
+<span class="text-body-md font-body-md">Зайсан</span>
+</div>
+<span class="text-primary font-label-lg">34 (Цэвэр)</span>
+</div>
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-lg">
+<div class="flex items-center space-x-space-sm">
+<span class="material-symbols-outlined text-primary">eco</span>
+<span class="text-body-md font-body-md">Гачуурт</span>
+</div>
+<span class="text-primary font-label-lg">42 (Цэвэр)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Center Column: Main AQI, Metrics, Scale & Silver Map -->
+<section class="md:col-span-6 flex flex-col space-y-space-lg">
+<!-- Hero AQI & Weather Metrics Card -->
+<div class="bg-surface-container-lowest p-space-lg md:p-space-xl rounded-xl border border-outline-variant/20 flex flex-col space-y-space-lg">
+<div class="flex justify-between items-start">
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Агаарын чанарын индекс</span>
+<h2 class="text-headline-lg font-headline-lg text-error mt-space-xs">185</h2>
+<p class="text-body-lg font-body-lg text-error font-semibold">Бохирдолтой</p>
+</div>
+<div class="text-right">
+<span class="text-headline-md font-headline-md text-on-surface">-12°C</span>
+<p class="text-body-sm text-on-surface-variant">Үүлэрхэг</p>
+</div>
+</div>
+<!-- Secondary Metrics Row -->
+<div class="grid grid-cols-3 gap-space-md pt-space-md border-t border-outline-variant/10">
+<div class="flex flex-col">
+<span class="text-label-sm text-on-surface-variant">PM2.5</span>
+<span class="text-body-lg font-semibold text-on-surface mt-space-xs">115 мкг/м³</span>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm text-on-surface-variant">Салхи</span>
+<span class="text-body-lg font-semibold text-on-surface mt-space-xs">3.2 м/с (Баруун)</span>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm text-on-surface-variant">Чийгшил</span>
+<span class="text-body-lg font-semibold text-on-surface mt-space-xs">68%</span>
+</div>
+</div>
+<!-- 6-Level AQI Color Scale Bar -->
+<div class="flex flex-col space-y-space-xs pt-space-md">
+<div class="flex justify-between text-label-sm text-on-surface-variant">
+<span>Цэвэр (0)</span>
+<span>Хэвийн</span>
+<span>Дунд</span>
+<span>Бохирдолтой</span>
+<span>Муу</span>
+<span>Аюултай (500+)</span>
+</div>
+<div class="grid grid-cols-6 h-3 rounded-lg overflow-hidden gap-1">
+<div class="bg-primary-fixed"></div>
+<div class="bg-primary-container"></div>
+<div class="bg-secondary-fixed"></div>
+<div class="bg-secondary-container"></div>
+<div class="bg-error-container"></div>
+<div class="bg-error"></div>
+</div>
+</div>
+</div>
+<!-- Silver Style Map Container -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/20 flex flex-col space-y-space-md">
+<div class="flex justify-between items-center">
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Бодит газрын зураг</h3>
+<div class="flex space-x-space-sm">
+<button class="px-space-sm py-space-xs bg-surface-container text-on-surface rounded text-label-sm">Бүгд</button>
+<button class="px-space-sm py-space-xs bg-surface-container-low text-on-surface-variant rounded text-label-sm">Станцууд</button>
+</div>
+</div>
+<div class="relative w-full h-[320px] rounded-lg overflow-hidden border border-outline-variant/20" data-location="Ulaanbaatar" style="">
+<div class="absolute inset-0 bg-cover bg-center filter grayscale contrast-125 opacity-90" data-alt="A detailed aerial view of Ulaanbaatar city rendered in an elegant silver map style with clean minimalist cartography lines, neutral gray architectural blocks, subtle blue river tracing of the Tuul river, and precision geographic markers pinpointing air quality monitoring stations across the urban valley." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAgtH2hSqGiCJBQMPvknFw3XuI5vzis2nuS2tAoWJc1ShECC0-Tlvc5UcT_h6IgKW-G_dgRsy1jScpv2OHJuu5lRncgSL4-ECA11r0v6bUv6yu-E8jX8NxaxdSg0_XIGlcQTswq6V650rOdFUkelNB_3C0jePNOZ8wZzm8gq1kGOrvX0amnoxF2P42hAvDbe95qfm4KwtuHfqvAsWGuZWumj2J_h3ie1cdo3y06h9wc')"></div>
+<!-- Map pins overlay -->
+<div class="absolute top-1/3 left-1/4 bg-surface px-space-sm py-space-xs rounded-full border border-outline-variant/40 flex items-center space-x-1 shadow-none">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="text-label-sm font-label-sm">185</span>
+</div>
+<div class="absolute top-1/2 left-1/2 bg-surface px-space-sm py-space-xs rounded-full border border-outline-variant/40 flex items-center space-x-1 shadow-none">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span class="text-label-sm font-label-sm">112</span>
+</div>
+<div class="absolute bottom-1/4 right-1/3 bg-surface px-space-sm py-space-xs rounded-full border border-outline-variant/40 flex items-center space-x-1 shadow-none">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+<span class="text-label-sm font-label-sm">68</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Column: Advisory, Health Warnings & Recommended Products -->
+<section class="md:col-span-3 flex flex-col space-y-space-lg">
+<!-- Health Warnings & Advisory -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/20 flex flex-col space-y-space-md">
+<div class="flex items-center space-x-space-sm">
+<span class="material-symbols-outlined text-error">warning</span>
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Эрүүл мэндийн анхааруулга</h3>
+</div>
+<p class="text-body-md text-on-surface-variant">
+                    Агаарын чанар муу байгаа тул гадаа биеийн тамирын дасгал хийхээс зайлсхийж, шаардлагатай тохиолдолд N95 эсвэл FFP2 маск зүүнэ үү.
+                </p>
+<div class="p-space-sm bg-surface-container-low rounded-lg border-l-4 border-error">
+<p class="text-body-sm font-body-sm text-on-surface">Өндөр эрсдэлтэй бүлэг (хүүхэд, өндөр настан)-д гадаа явахыг хориглоно.</p>
+</div>
+</div>
+<!-- Recommended Products -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant/20 flex flex-col space-y-space-md">
+<div class="flex justify-between items-center">
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Санал болгох бараа</h3>
+<span class="text-label-sm text-primary">Бүгд</span>
+</div>
+<div class="flex flex-col space-y-space-md">
+<!-- Product 1 -->
+<div class="flex items-center space-x-space-md p-space-sm bg-surface-container-low rounded-lg">
+<div class="w-16 h-16 bg-surface-variant rounded-md flex-shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A pristine studio product photograph of a premium white N95 particulate respirator mask neatly folded on a clean minimalist neutral gray surface, shot with soft diffused lighting and high clarity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBr7eSltf11Styre0DCEuzKaIeRzm2EQaBFocEouB-79tcDja2u-F6G_qROI5RikOpvXRgSNctksFSlT77gL1MvyyUXfNuwnV1Xd60utrXgQdHxLPO5yC_PoS5u4FSzcyz-rxSu27bMA0h2lEmT6qNHCT274yVuL7Ei2RQv-qBCP8Q2vo6a6P7VSCsZJtUtOzLrLD6RAN6jCk8cu-rFiVrt-dElcDsqNUoE1KF8uYb5"/>
+</div>
+<div class="flex flex-col flex-grow">
+<h4 class="text-body-md font-body-md text-on-surface">N95 хамгаалалтын маск</h4>
+<span class="text-body-sm text-on-surface-variant mt-0.5">Үнэ: 5,000 ₮</span>
+</div>
+</div>
+<!-- Product 2 -->
+<div class="flex items-center space-x-space-md p-space-sm bg-surface-container-low rounded-lg">
+<div class="w-16 h-16 bg-surface-variant rounded-md flex-shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A modern minimalist cylindrical air purifier device in matte white finish placed in a bright clean contemporary living room interior with soft natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlMzRUfi5HYeY_hnh9xTt5_ms4VOz06_zzne2_pNb2rnw_dwCGUo2ybANYt5dIZQ3_xYZobxPurMKzOSVYJatOZHG6CjJwcDTibKRNAGNMCVjK2vNv7YumJK4qLSUu0YWr2WkXFuABEyFbUej2yqQ7OxVYHrdB5pkxI0JCHVdGkJE6rt1eF9YJunbYOlxMGEaBau3y9h9yDwUV6Dwr8WGR3c65Q-_R4zKTix-r4E52"/>
+</div>
+<div class="flex flex-col flex-grow">
+<h4 class="text-body-md font-body-md text-on-surface">HEPA агаар шүүгч</h4>
+<span class="text-body-sm text-on-surface-variant mt-0.5">Үнэ: 350,000 ₮</span>
+</div>
+</div>
+<!-- Product 3 -->
+<div class="flex items-center space-x-space-md p-space-sm bg-surface-container-low rounded-lg">
+<div class="w-16 h-16 bg-surface-variant rounded-md flex-shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A sleek ultrasonic air humidifier with a subtle glowing indicator light sitting on a minimalist wooden desk surface inside a clean architectural study room." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDq3UhWh_om6Ct7j6yb_arYa3VyqgA06zwHhpHPzoQLl_vg16PWzM1uA9i5AYdQsQPisTKH5dWd1XZIFKh2tnEro6z1W2n3t3W0TC5OyiaMkpJAl_0gVFMfjPg0jhYlmJE7QqpUJcihjqLtzrAZsXkEO0s665t0VbNYFnw3FOQ-qZg-L40lB4nYqzzaHavJSkt_g2lFGYIsFql0JX6J7lyZ-PENKp2mxLgnZnzR1u0Q"/>
+</div>
+<div class="flex flex-col flex-grow">
+<h4 class="text-body-md font-body-md text-on-surface">Агаар чийгшүүлэгч</h4>
+<span class="text-body-sm text-on-surface-variant mt-0.5">Үнэ: 120,000 ₮</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+</body></html>
