@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import type { User } from 'firebase/auth';
 import {
   Bell,
   Brush,
@@ -12,10 +13,13 @@ import {
   HelpCircle,
   Info,
   Layers,
+  LogIn,
+  LogOut,
   Moon,
   Palette,
   Scissors,
   Shapes,
+  ShieldCheck,
   Sparkles,
   Sun,
   Thermometer,
@@ -31,6 +35,7 @@ import {
   type TempUnit,
   type VibeId,
 } from '@/lib/weather-data';
+import { AdminPanelCard } from './AdminPanelCard';
 import { WeatherIcon } from './WeatherIcon';
 
 interface ProfileVibeViewProps {
@@ -45,6 +50,13 @@ interface ProfileVibeViewProps {
   onToggleNotifications: () => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
+  firebaseUser: User | null;
+  authReady: boolean;
+  isAdmin: boolean;
+  authError: string | null;
+  onSignIn: () => void;
+  onSignOut: () => void;
+  onRefreshAir: () => Promise<void> | void;
 }
 
 const VIBE_ICONS: Record<VibeId, typeof Brush> = {
@@ -68,6 +80,13 @@ export function ProfileVibeView({
   onToggleNotifications,
   darkMode,
   onToggleDarkMode,
+  firebaseUser,
+  authReady,
+  isAdmin,
+  authError,
+  onSignIn,
+  onSignOut,
+  onRefreshAir,
 }: ProfileVibeViewProps) {
   const [infoModal, setInfoModal] = useState<'help' | 'about' | null>(null);
   const activeVibeMeta = VIBE_OPTIONS.find((v) => v.id === vibe) ?? VIBE_OPTIONS[0];
@@ -77,32 +96,104 @@ export function ProfileVibeView({
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-6 pt-6 pb-28 md:pb-12 space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Profile Header & Settings */}
+        {/* Left Column: Profile Header, Admin Panel & Settings */}
         <div className="lg:col-span-5 space-y-6">
           {/* User Profile Header Card */}
-          <section className={`p-6 flex items-center gap-4 transition-all ${activeVibeMeta.cardClass} dark:bg-slate-900 dark:border-slate-800`}>
-            <div className="relative w-16 h-16 rounded-full overflow-hidden shrink-0 border-2 border-primary-fixed dark:border-blue-800 bg-primary-container">
-              <Image
-                src={APP_ASSETS.researcherProfileAvatar}
-                alt="Бат-Эрдэнэ Д."
-                fill
-                sizes="64px"
-                className="object-cover"
-                referrerPolicy="no-referrer"
-              />
+          <section className={`p-6 space-y-4 transition-all ${activeVibeMeta.cardClass} dark:bg-slate-900 dark:border-slate-800`}>
+            <div className="flex items-center gap-4">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden shrink-0 border-2 border-primary-fixed dark:border-blue-800 bg-primary-container">
+                <Image
+                  src={firebaseUser?.photoURL || APP_ASSETS.researcherProfileAvatar}
+                  alt={firebaseUser?.displayName || 'Бат-Эрдэнэ Д.'}
+                  fill
+                  sizes="64px"
+                  className="object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl font-semibold text-on-surface dark:text-slate-100 truncate">
+                    {firebaseUser?.displayName || 'Бат-Эрдэнэ Д.'}
+                  </h1>
+                  {isAdmin && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+                      <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                      <span>{lang === 'mn' ? 'Админ' : 'Admin'}</span>
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-on-surface-variant dark:text-slate-400 truncate">
+                  {firebaseUser?.email || 'baterdene@tenger.mn'}
+                </p>
+                {firebaseUser ? (
+                  <p className="text-[11px] font-mono text-on-surface-variant dark:text-slate-400 mt-1 truncate">
+                    UID: {firebaseUser.uid}
+                  </p>
+                ) : (
+                  <p className="text-xs font-medium text-primary dark:text-blue-400 mt-1">
+                    {lang === 'mn'
+                      ? 'Премиум хэрэглэгч · Улаанбаатар'
+                      : 'Premium Member · Ulaanbaatar'}
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <h1 className="text-xl font-semibold text-on-surface dark:text-slate-100 truncate">
-                Бат-Эрдэнэ Д.
-              </h1>
-              <p className="text-xs text-on-surface-variant dark:text-slate-400 truncate">
-                baterdene@tenger.mn
+
+            {authReady && (
+              <div className="pt-3 border-t border-outline-variant/20 dark:border-slate-800 flex items-center justify-between gap-3">
+                {firebaseUser ? (
+                  <>
+                    <span className="text-xs text-on-surface-variant dark:text-slate-400">
+                      {isAdmin
+                        ? lang === 'mn'
+                          ? 'Админ эрх баталгаажсан'
+                          : 'Verified Administrator'
+                        : lang === 'mn'
+                          ? 'Google бүртгэлээр нэвтэрсэн'
+                          : 'Signed in with Google'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low dark:bg-slate-800 border border-outline-variant/35 dark:border-slate-700 text-xs font-semibold text-on-surface dark:text-slate-200 hover:bg-surface-container dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{lang === 'mn' ? 'Гарах' : 'Sign out'}</span>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors cursor-pointer"
+                  >
+                    <LogIn className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {lang === 'mn'
+                        ? 'Google-ээр нэвтрэх (Админ / Хувийн бүртгэл)'
+                        : 'Sign in with Google'}
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {authError && (
+              <p className="text-xs text-error dark:text-red-400 break-all">
+                {authError}
               </p>
-              <p className="text-xs font-medium text-primary dark:text-blue-400 mt-1">
-                {lang === 'mn' ? 'Премиум хэрэглэгч · Улаанбаатар' : 'Premium Member · Ulaanbaatar'}
-              </p>
-            </div>
+            )}
           </section>
+
+          {firebaseUser && isAdmin && (
+            <AdminPanelCard
+              currentUser={firebaseUser}
+              vibe={vibe}
+              lang={lang}
+              onRefreshAir={onRefreshAir}
+            />
+          )}
 
           {/* Preferences & Settings Section */}
           <section className="space-y-3">

@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { Check, ShoppingBag, X } from 'lucide-react';
+import { APP_ASSETS } from '@/lib/assets';
 import {
   RECOMMENDED_PRODUCTS,
   type LangCode,
@@ -61,6 +62,35 @@ export function ProductsModal({
         </div>
 
         <div className="max-h-[480px] overflow-y-auto p-5 space-y-4 scrollbar-thin">
+          {/* Featured 4:5 Store Poster */}
+          <div className="p-4 rounded-xl bg-white dark:bg-slate-950 border border-outline-variant/25 dark:border-slate-800 flex flex-col sm:flex-row items-center gap-4">
+            <div className="relative w-36 aspect-[4/5] rounded-lg overflow-hidden shrink-0 border border-outline-variant/20 bg-white">
+              <Image
+                src={APP_ASSETS.tseverAgaarKn95Poster}
+                alt="Цэвэр Агаар KN95 маскны зар постер"
+                fill
+                sizes="144px"
+                className="object-cover"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+            <div className="text-center sm:text-left space-y-1.5">
+              <p className="text-xs font-semibold text-primary dark:text-blue-400">
+                {lang === 'mn' ? 'Цэвэр Агаар дэлгүүр' : 'Tsever Agaar Store'}
+              </p>
+              <h3 className="text-base font-bold text-on-surface dark:text-slate-100">
+                {lang === 'mn'
+                  ? 'Утаатай өдөр гэр бүлээ хамгаал'
+                  : 'Protect Your Family on Smoky Days'}
+              </h3>
+              <p className="text-xs text-on-surface-variant dark:text-slate-400">
+                {lang === 'mn'
+                  ? 'KN95 стандарт хамгаалалтын амны хаалт'
+                  : 'Certified KN95 Particulate Respirator'}
+              </p>
+            </div>
+          </div>
+
           {products.map((product) => {
             const isSaved = savedIds.includes(product.id);
             const isHighlighted = highlightedProduct?.id === product.id;

@@ -10,6 +10,7 @@ import vibePaperCutout from '@/src/assets/images/vibe_paper_cutout_1796528015851
 import vibeClaymation from '@/src/assets/images/vibe_claymation_1796528016376.jpg';
 import vibeFeltAnimation from '@/src/assets/images/vibe_felt_animation_1796528017615.jpg';
 import vibeEmbroidery from '@/src/assets/images/vibe_embroidery_1796528018187.jpg';
+import tseverAgaarKn95Poster from '@/src/assets/images/tsever_agaar_kn95_poster_1797132188904.jpg';
 
 export const APP_ASSETS = {
   ulaanbaatarSilverMap,
@@ -24,4 +25,5 @@ export const APP_ASSETS = {
   vibeClaymation,
   vibeFeltAnimation,
   vibeEmbroidery,
+  tseverAgaarKn95Poster,
 };

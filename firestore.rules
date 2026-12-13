@@ -14,6 +14,24 @@ service cloud.firestore {
       return resource.data;
     }
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == 'CDqGSKodGrOwFlVnfVf1PpkYUMt1' ||
+        (request.auth.token.email_verified == true && request.auth.token.email == 'oyunochirb@gmail.com')
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
     function isValidAqiLevel(level) {
       return level is string &&
         level.size() >= 3 &&
@@ -48,9 +66,105 @@ service cloud.firestore {
         data.at == request.time;
     }
 
+    function isValidAdmin(data, adminUid) {
+      return data.keys().hasAll(['uid', 'role', 'addedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'role', 'email', 'displayName', 'addedBy', 'createdAt', 'updatedAt']) &&
+        data.uid is string &&
+        data.uid == adminUid &&
+        isValidId(data.uid) &&
+        data.role is string &&
+        data.role == 'admin' &&
+        data.addedBy is string &&
+        data.addedBy.size() > 0 &&
+        data.addedBy.size() <= 128 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdCampaign(data) {
+      return data.keys().hasAll([
+          'partner', 'title', 'imageUrl', 'link', 'levels',
+          'active', 'views', 'clicks', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'partner', 'title', 'imageUrl', 'link', 'levels',
+          'active', 'views', 'clicks', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.partner is string &&
+        data.partner.size() > 0 &&
+        data.partner.size() <= 120 &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 200 &&
+        data.imageUrl is string &&
+        data.imageUrl.size() <= 1000 &&
+        data.link is string &&
+        data.link.size() > 0 &&
+        data.link.size() <= 1000 &&
+        data.link.matches('^https?://.*') &&
+        data.levels is list &&
+        data.levels.size() >= 1 &&
+        data.levels.size() <= 6 &&
+        data.levels.hasOnly(['clean', 'normal', 'moderate', 'polluted', 'bad', 'hazardous']) &&
+        data.active is bool &&
+        data.views is int &&
+        data.views >= 0 &&
+        data.clicks is int &&
+        data.clicks >= 0 &&
+        data.createdBy is string &&
+        data.createdBy.size() > 0 &&
+        data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAiExplanation(data) {
+      return data.keys().hasAll(['text', 'avgAqi', 'level', 'model', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['text', 'avgAqi', 'level', 'model', 'createdBy', 'createdAt']) &&
+        data.text is string &&
+        data.text.size() > 0 &&
+        data.text.size() <= 4000 &&
+        (data.avgAqi is int || data.avgAqi is float) &&
+        data.avgAqi >= 0 &&
+        data.avgAqi <= 2000 &&
+        isValidAqiLevel(data.level) &&
+        data.model is string &&
+        data.model.size() > 0 &&
+        data.model.size() <= 80 &&
+        data.createdBy is string &&
+        data.createdBy.size() > 0 &&
+        data.createdBy.size() <= 128 &&
+        data.createdAt == request.time;
+    }
+
     // Global Safety Net: default-deny catch-all
     match /{document=**} {
       allow read, write: if false;
+    }
+
+    // Administrator role registry (UID CDqGSKodGrOwFlVnfVf1PpkYUMt1 bootstrapped)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && (
+        request.auth.uid == adminUid || isAdmin()
+      );
+      allow list: if isAdmin() && request.query.limit != null && request.query.limit <= 50;
+      allow create: if isValidId(adminUid) &&
+        isAdmin() &&
+        isValidAdmin(incoming(), adminUid) &&
+        incoming().createdAt == request.time &&
+        incoming().addedBy == request.auth.uid;
+      allow update: if isValidId(adminUid) &&
+        isAdmin() &&
+        isValidAdmin(incoming(), adminUid) &&
+        incoming().uid == existing().uid &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email', 'displayName', 'updatedAt']);
+      allow delete: if isValidId(adminUid) &&
+        isAdmin() &&
+        adminUid != 'CDqGSKodGrOwFlVnfVf1PpkYUMt1';
     }
 
     // Ulaanbaatar AQI cache document: strictly cache/latest with schema + serverTimestamp check
@@ -62,14 +176,72 @@ service cloud.firestore {
         cacheId == 'latest' &&
         isValidAirCache(incoming()) &&
         incoming().diff(existing()).affectedKeys().hasOnly(['stations', 'avgAqi', 'level', 'updatedAt']);
-      allow delete: if false;
+      allow delete: if isValidId(cacheId) && cacheId == 'latest' && isAdmin();
     }
 
     // 24-hour AQI reading snapshots: append-only with schema + serverTimestamp check & bounded list queries
     match /readings/{readingId} {
       allow get: if isValidId(readingId);
-      allow list: if request.query.limit != null && request.query.limit <= 200;
+      allow list: if isAdmin() || (request.query.limit != null && request.query.limit <= 200);
       allow create: if isValidId(readingId) && isValidAirReading(incoming());
+      allow update: if false;
+      allow delete: if isValidId(readingId) && isAdmin();
+    }
+
+    // Partner advertisements: admins manage content/active state (no manual views/clicks edit, no delete); public tracks +1 views/clicks
+    match /ads/{adId} {
+      allow get: if isValidId(adId) && (existing().active == true || isAdmin());
+      allow list: if (isAdmin() && request.query.limit != null && request.query.limit <= 100) ||
+        (resource.data.active == true && request.query.limit != null && request.query.limit <= 20);
+      allow create: if isValidId(adId) &&
+        isAdmin() &&
+        isValidAdCampaign(incoming()) &&
+        incoming().views == 0 &&
+        incoming().clicks == 0 &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(adId) && (
+        (
+          isAdmin() &&
+          isValidAdCampaign(incoming()) &&
+          incoming().createdBy == existing().createdBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().views == existing().views &&
+          incoming().clicks == existing().clicks &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'partner', 'title', 'imageUrl', 'link', 'levels', 'active', 'updatedAt'
+          ])
+        ) ||
+        (
+          existing().active == true &&
+          incoming().updatedAt == request.time &&
+          (
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt']) &&
+              incoming().views is int &&
+              incoming().views == existing().views + 1
+            ) ||
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['clicks', 'updatedAt']) &&
+              incoming().clicks is int &&
+              incoming().clicks == existing().clicks + 1
+            )
+          )
+        )
+      );
+      allow delete: if false;
+    }
+
+    // AI AQI explanation snapshots for Admin dashboard
+    match /ai_explanations/{explanationId} {
+      allow get: if isValidId(explanationId) && isAdmin();
+      allow list: if isAdmin() && request.query.limit != null && request.query.limit <= 50;
+      allow create: if isValidId(explanationId) &&
+        isAdmin() &&
+        isValidAiExplanation(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
       allow update, delete: if false;
     }
   }

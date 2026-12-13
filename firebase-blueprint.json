@@ -125,6 +125,162 @@
         }
       },
       "required": ["avgAqi", "level", "stationCount", "at"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Administrator registry entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Assigned administrative role."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional administrator email."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional administrator display name."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the administrator who granted the role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation serverTimestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update serverTimestamp."
+        }
+      },
+      "required": ["uid", "role", "addedBy", "createdAt", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "AdCampaign",
+      "description": "Partner advertisement targeted by AQI levels with server-enforced impression/click counters and soft deactivation.",
+      "type": "object",
+      "properties": {
+        "partner": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Partner brand or store name."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Advertisement headline."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Public HTTPS or local asset URL for the ad creative."
+        },
+        "link": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Destination HTTPS/HTTP URL opened on click."
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["clean", "normal", "moderate", "polluted", "bad", "hazardous"]
+          },
+          "description": "Target AQI level keys for displaying this ad."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Active toggle (ads are deactivated via active=false rather than deleted)."
+        },
+        "views": {
+          "type": "number",
+          "description": "Total tracked impressions (starts at 0, incremented +1 on view)."
+        },
+        "clicks": {
+          "type": "number",
+          "description": "Total tracked clicks (starts at 0, incremented +1 on click)."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin who created the ad."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation serverTimestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update serverTimestamp."
+        }
+      },
+      "required": [
+        "partner",
+        "title",
+        "imageUrl",
+        "link",
+        "levels",
+        "active",
+        "views",
+        "clicks",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiExplanation": {
+      "title": "AiExplanation",
+      "description": "Generated Mongolian AQI summary stored for the Admin dashboard.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "AI-generated Mongolian explanation and health advice."
+        },
+        "avgAqi": {
+          "type": "number",
+          "description": "City average AQI used for generation."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["clean", "normal", "moderate", "polluted", "bad", "hazardous"],
+          "description": "AQI severity level key at generation time."
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Gemini model identifier used."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin who generated the explanation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation serverTimestamp."
+        }
+      },
+      "required": ["text", "avgAqi", "level", "model", "createdBy", "createdAt"]
     }
   },
   "firestore": {
@@ -139,6 +295,24 @@
         "$ref": "#/entities/AirReading"
       },
       "description": "Append-only time-series snapshots for 24-hour AQI trend charts."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Administrator role registry keyed by Firebase Auth UID."
+    },
+    "/ads/{adId}": {
+      "schema": {
+        "$ref": "#/entities/AdCampaign"
+      },
+      "description": "Partner advertisements with AQI targeting, impression/click tracking, and soft deactivation."
+    },
+    "/ai_explanations/{explanationId}": {
+      "schema": {
+        "$ref": "#/entities/AiExplanation"
+      },
+      "description": "AI-generated AQI explanations visible in the Admin dashboard."
     }
   }
 }

@@ -1,21 +1,36 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import {
+  collection,
+  doc,
+  getDocs,
+  increment,
+  limit,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
 import {
   AlertTriangle,
   Clock,
   Droplets,
+  ExternalLink,
   Flame,
   Leaf,
   MapPin,
+  Megaphone,
   RefreshCw,
   Search,
   ShoppingBag,
   Wind,
 } from 'lucide-react';
+import { isSafeHttpUrl, isSafeImageUrl, type AdCampaign } from '@/lib/ads';
 import { APP_ASSETS } from '@/lib/assets';
-import type { AirApiResponse, LiveAirStation } from '@/lib/aqi';
+import type { AirApiResponse, AqiLevelKey, LiveAirStation } from '@/lib/aqi';
+import { db } from '@/lib/firebase';
 import {
   AQI_LEVELS,
   formatTemp,
@@ -75,6 +90,9 @@ export function WebDashboardView({
   const vibeMeta = VIBE_OPTIONS.find((v) => v.id === vibe) ?? VIBE_OPTIONS[0];
   const [stationQuery, setStationQuery] = useState('');
   const [mapFilter, setMapFilter] = useState<MapFilterMode>('all');
+  const [activeAds, setActiveAds] = useState<AdCampaign[]>([]);
+  const [brokenAdImages, setBrokenAdImages] = useState<Record<string, boolean>>({});
+  const viewedAdIdsRef = useRef<Set<string>>(new Set());
 
   const ubWeather = MONGOLIA_CITIES[0];
 
@@ -129,6 +147,80 @@ export function WebDashboardView({
   const aqiMeta = getAqiMeta(selectedStation.aqi);
   const activeLevelIndex = AQI_LEVELS.findIndex((lvl) => lvl.key === aqiMeta.key);
   const lastUpdated = formatUpdatedClock(airData?.updatedAt);
+
+  useEffect(() => {
+    let active = true;
+    const adsQuery = query(
+      collection(db, 'ads'),
+      where('active', '==', true),
+      limit(10)
+    );
+    getDocs(adsQuery)
+      .then((snap) => {
+        if (!active) return;
+        const rows: AdCampaign[] = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data() as Partial<AdCampaign>;
+          if (
+            typeof data.partner === 'string' &&
+            typeof data.title === 'string' &&
+            typeof data.link === 'string' &&
+            isSafeHttpUrl(data.link)
+          ) {
+            rows.push({
+              id: docSnap.id,
+              partner: data.partner,
+              title: data.title,
+              imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
+              link: data.link,
+              levels: Array.isArray(data.levels)
+                ? (data.levels as AqiLevelKey[])
+                : [],
+              active: data.active === true,
+              views: typeof data.views === 'number' ? data.views : 0,
+              clicks: typeof data.clicks === 'number' ? data.clicks : 0,
+              createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
+            });
+          }
+        });
+        setActiveAds(rows);
+      })
+      .catch(() => {
+        // Ignore non-critical ad query failure
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const featuredAd = useMemo(() => {
+    if (activeAds.length === 0) return null;
+    const matching = activeAds.filter(
+      (ad) => ad.levels.length === 0 || ad.levels.includes(cityAvgMeta.key)
+    );
+    return matching[0] ?? activeAds[0] ?? null;
+  }, [activeAds, cityAvgMeta.key]);
+
+  useEffect(() => {
+    if (!featuredAd) return;
+    if (viewedAdIdsRef.current.has(featuredAd.id)) return;
+    viewedAdIdsRef.current.add(featuredAd.id);
+    updateDoc(doc(db, 'ads', featuredAd.id), {
+      views: increment(1),
+      updatedAt: serverTimestamp(),
+    }).catch(() => {
+      // Ignore non-critical view increment failure
+    });
+  }, [featuredAd]);
+
+  const handleAdClick = (ad: AdCampaign) => {
+    updateDoc(doc(db, 'ads', ad.id), {
+      clicks: increment(1),
+      updatedAt: serverTimestamp(),
+    }).catch(() => {
+      // Ignore non-critical click increment failure
+    });
+  };
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 md:px-6 pt-5 pb-28 md:pb-12 space-y-6">
@@ -629,6 +721,66 @@ export function WebDashboardView({
               </p>
             </div>
           </div>
+
+          {/* Partner Sponsored Ad Card (from Firestore ads) */}
+          {featuredAd && isSafeHttpUrl(featuredAd.link) && (
+            <div
+              className={`p-5 flex flex-col gap-3 transition-all ${vibeMeta.cardClass} dark:bg-slate-900 dark:border-slate-800`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-primary dark:text-blue-400">
+                  {lang === 'mn' ? 'Түншийн санал' : 'Partner Offer'}
+                </span>
+                <span className="text-[11px] font-medium text-on-surface-variant dark:text-slate-400 truncate">
+                  {featuredAd.partner}
+                </span>
+              </div>
+
+              <a
+                href={featuredAd.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => handleAdClick(featuredAd)}
+                className="group flex flex-col gap-3 rounded-xl bg-surface-container-low dark:bg-slate-800/60 p-3 border border-outline-variant/20 dark:border-slate-700 hover:border-primary/40 transition-colors"
+              >
+                {isSafeImageUrl(featuredAd.imageUrl) &&
+                !brokenAdImages[featuredAd.id] ? (
+                  <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-surface dark:bg-slate-800">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={featuredAd.imageUrl}
+                      alt={featuredAd.title}
+                      referrerPolicy="no-referrer"
+                      onError={() =>
+                        setBrokenAdImages((prev) => ({
+                          ...prev,
+                          [featuredAd.id]: true,
+                        }))
+                      }
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-full aspect-[4/3] rounded-lg bg-gradient-to-br from-primary-fixed/60 to-surface-container dark:from-blue-950/60 dark:to-slate-800 flex items-center justify-center">
+                    <Megaphone
+                      className="w-8 h-8 text-primary dark:text-blue-400"
+                      aria-hidden="true"
+                    />
+                  </div>
+                )}
+
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-semibold text-on-surface dark:text-slate-100 leading-snug group-hover:text-primary dark:group-hover:text-blue-300 transition-colors">
+                    {featuredAd.title}
+                  </p>
+                  <ExternalLink
+                    className="w-4 h-4 text-outline group-hover:text-primary shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                </div>
+              </a>
+            </div>
+          )}
 
           {/* Recommended Products */}
           <div
