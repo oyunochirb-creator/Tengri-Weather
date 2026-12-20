@@ -58,7 +58,7 @@ export function HomeAqiView({
   const displayedCondition = selectedHourIdx === 0 ? city.condition : activeHour.condition;
 
   return (
-    <div className="relative max-w-6xl mx-auto px-4 md:px-6 pt-5 pb-28 md:pb-12">
+    <div className="relative max-w-6xl mx-auto px-3 sm:px-4 md:px-6 pt-3 md:pt-5 pb-24 md:pb-12">
       {/* Subtle Ambient Background matching Stitch Home */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div
@@ -66,7 +66,7 @@ export function HomeAqiView({
         />
       </div>
 
-      <div className="relative z-10 space-y-6">
+      <div className="relative z-10 space-y-4 md:space-y-6">
         {/* Desktop City & Vibe Context Bar */}
         <div className="hidden md:flex items-center justify-between gap-4">
           <button
@@ -147,7 +147,8 @@ export function HomeAqiView({
                     •
                   </span>
                   <span className={`font-bold tabular-nums ${aqiMeta.textClass}`}>
-                    AQI {activeHour?.aqi ?? city.aqi}{' '}
+                    {lang === 'mn' ? 'Агаарын бохирдол' : 'Air Pollution'}{' '}
+                    {activeHour?.aqi ?? city.aqi}{' '}
                     {lang === 'mn' ? aqiMeta.labelMn : aqiMeta.labelEn}
                   </span>
                 </button>
@@ -168,9 +169,9 @@ export function HomeAqiView({
                 <button
                   type="button"
                   onClick={onOpenDashboard}
-                  className="text-xs font-semibold text-primary dark:text-blue-400 hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-primary dark:text-blue-400 hover:underline cursor-pointer min-h-[36px] px-1 flex items-center"
                 >
-                  {lang === 'mn' ? 'AQI самбар' : 'AQI Monitor'}
+                  {lang === 'mn' ? 'Дэлгэрэнгүй' : 'Air Monitor'}
                 </button>
               </div>
 
@@ -238,13 +239,13 @@ export function HomeAqiView({
                 <button
                   type="button"
                   onClick={onOpenForecast}
-                  className="text-xs font-semibold text-primary dark:text-blue-400 hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-primary dark:text-blue-400 hover:underline cursor-pointer min-h-[36px] px-1 flex items-center"
                 >
                   {lang === 'mn' ? '7 хоногийн төлөв' : '7-Day Outlook'}
                 </button>
               </div>
 
-              <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-thin">
+              <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-1 -mx-1 px-1">
                 {city.hourly.map((slot, idx) => {
                   const isActive = idx === selectedHourIdx;
                   return (
@@ -252,7 +253,7 @@ export function HomeAqiView({
                       key={slot.timeMn}
                       type="button"
                       onClick={() => setSelectedHourIdx(idx)}
-                      className={`flex flex-col items-center justify-center p-3.5 rounded-xl min-w-[78px] shrink-0 transition-all cursor-pointer ${
+                      className={`snap-start flex flex-col items-center justify-center p-3 rounded-xl min-w-[72px] min-h-[88px] shrink-0 transition-all cursor-pointer ${
                         isActive
                           ? 'bg-primary-container text-on-primary-container shadow-sm'
                           : 'bg-surface-container-low/75 dark:bg-slate-800/75 text-on-surface dark:text-slate-100 border border-outline-variant/25 dark:border-slate-700 hover:bg-surface-container dark:hover:bg-slate-800'

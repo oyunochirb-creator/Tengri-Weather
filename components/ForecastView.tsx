@@ -45,22 +45,22 @@ export function ForecastView({
   const activeDayAqi = getAqiMeta(activeDay.aqi);
 
   return (
-    <div className="relative max-w-5xl mx-auto px-4 md:px-6 pt-6 pb-28 md:pb-12 space-y-6">
+    <div className="relative max-w-5xl mx-auto px-3 sm:px-4 md:px-6 pt-3 md:pt-6 pb-24 md:pb-12 space-y-4 md:space-y-6">
       {/* Header Section */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-3 md:gap-4">
+        <div className="space-y-1">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary dark:text-blue-400 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[36px] text-sm font-semibold text-primary dark:text-blue-400 hover:underline cursor-pointer"
           >
             <MapPin className="w-4 h-4" aria-hidden="true" />
             <span>{lang === 'mn' ? city.nameMn : city.nameEn}</span>
           </button>
-          <h1 className="text-2xl md:text-3xl font-semibold text-on-surface dark:text-slate-100">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold text-on-surface dark:text-slate-100">
             {lang === 'mn' ? '7 хоногийн урьдчилсан мэдээ' : '7-Day Weather Forecast'}
           </h1>
-          <p className="text-sm text-on-surface-variant dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-on-surface-variant dark:text-slate-400">
             {lang === 'mn'
               ? 'Ойрын өдрүүдийн цаг агаарын дэлгэрэнгүй төлөв'
               : 'Detailed daily outlook, precipitation probability, and temperature range'}
@@ -77,9 +77,9 @@ export function ForecastView({
         </button>
       </div>
 
-      {/* Main Content: Weekly list + Desktop selected day detail panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 flex flex-col gap-3">
+      {/* Main Content: Selected Day first on mobile (Visual Hierarchy), Weekly list on left for desktop */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
+        <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col gap-2.5 md:gap-3">
           {city.weekly.map((day) => {
             const leftPct = ((day.minC - weeklyRange.minAll) / weeklyRange.span) * 100;
             const widthPct = ((day.maxC - day.minC) / weeklyRange.span) * 100;
@@ -90,20 +90,20 @@ export function ForecastView({
                 key={day.id}
                 type="button"
                 onClick={() => setSelectedDayId(day.id)}
-                className={`w-full text-left p-4 flex items-center justify-between gap-4 transition-all cursor-pointer ${vibeMeta.cardClass} dark:bg-slate-900 ${
+                className={`w-full min-h-[60px] text-left p-3.5 md:p-4 flex items-center justify-between gap-2.5 sm:gap-4 transition-all cursor-pointer ${vibeMeta.cardClass} dark:bg-slate-900 ${
                   isSelected
                     ? 'ring-2 ring-primary/45 border-primary/50 dark:border-blue-500 shadow-sm'
                     : 'hover:border-outline-variant/70 dark:border-slate-800'
                 }`}
               >
-                <div className="flex items-center gap-3.5 min-w-[140px]">
-                  <div className="w-10 h-10 rounded-xl bg-primary-container/10 dark:bg-blue-950/70 flex items-center justify-center text-primary-container dark:text-blue-400 shrink-0">
+                <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-[122px] sm:min-w-[140px]">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-container/10 dark:bg-blue-950/70 flex items-center justify-center text-primary-container dark:text-blue-400 shrink-0">
                     <WeatherIcon condition={day.condition} className="w-5 h-5" />
                   </div>
-                  <div>
-                    <span className="text-sm font-semibold text-on-surface dark:text-slate-100 block">
+                  <div className="min-w-0">
+                    <span className="text-sm font-semibold text-on-surface dark:text-slate-100 block truncate">
                       {lang === 'mn' ? day.dayMn : day.dayEn}{' '}
-                      <span className="text-xs font-normal text-on-surface-variant dark:text-slate-400 tabular-nums">
+                      <span className="text-[11px] sm:text-xs font-normal text-on-surface-variant dark:text-slate-400 tabular-nums">
                         {day.dateLabel}
                       </span>
                     </span>
@@ -114,11 +114,11 @@ export function ForecastView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 flex-1 justify-end">
-                  <span className="text-xs sm:text-sm text-on-surface-variant dark:text-slate-400 w-9 text-right tabular-nums">
+                <div className="flex items-center gap-2 sm:gap-3 flex-1 justify-end shrink-0">
+                  <span className="text-xs sm:text-sm text-on-surface-variant dark:text-slate-400 w-8 sm:w-9 text-right tabular-nums">
                     {formatTempShort(day.minC, tempUnit)}
                   </span>
-                  <div className="w-24 sm:w-32 h-2 bg-surface-container-highest dark:bg-slate-800 rounded-full overflow-hidden relative">
+                  <div className="w-16 sm:w-32 h-2 bg-surface-container-highest dark:bg-slate-800 rounded-full overflow-hidden relative shrink-0">
                     <div
                       style={{
                         left: `${Math.max(0, Math.min(90, leftPct))}%`,
@@ -127,7 +127,7 @@ export function ForecastView({
                       className="absolute top-0 bottom-0 bg-gradient-to-r from-tertiary-container to-primary-container rounded-full"
                     />
                   </div>
-                  <span className="text-xs sm:text-sm text-on-surface dark:text-slate-100 font-semibold w-9 tabular-nums">
+                  <span className="text-xs sm:text-sm text-on-surface dark:text-slate-100 font-semibold w-8 sm:w-9 tabular-nums">
                     {formatTempShort(day.maxC, tempUnit)}
                   </span>
                 </div>
@@ -136,9 +136,9 @@ export function ForecastView({
           })}
         </div>
 
-        {/* Selected Day Breakdown Card */}
+        {/* Selected Day Breakdown Card (order-1 on mobile for instant clarity) */}
         <aside
-          className={`lg:col-span-5 overflow-hidden transition-all ${vibeMeta.heroFrameClass} dark:bg-slate-900 dark:border-slate-800`}
+          className={`order-1 lg:order-2 lg:col-span-5 overflow-hidden transition-all ${vibeMeta.heroFrameClass} dark:bg-slate-900 dark:border-slate-800`}
         >
           <div className="relative w-full h-36 overflow-hidden">
             <Image
@@ -214,7 +214,7 @@ export function ForecastView({
 
             <div className="p-3.5 rounded-xl bg-surface-container-low dark:bg-slate-800/70">
               <span className="text-xs text-on-surface-variant dark:text-slate-400">
-                {lang === 'mn' ? 'Төлөвтэй AQI' : 'Expected AQI'}
+                {lang === 'mn' ? 'Агаарын бохирдол' : 'Air Pollution'}
               </span>
               <p className={`text-lg font-semibold mt-1 tabular-nums ${activeDayAqi.textClass}`}>
                 {activeDay.aqi} · {lang === 'mn' ? activeDayAqi.labelMn : activeDayAqi.labelEn}

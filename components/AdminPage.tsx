@@ -42,6 +42,7 @@ import {
   formatCtr,
   isSafeHttpUrl,
   isSafeImageUrl,
+  normalizeAdLevels,
   sortAdsByCtr,
   type AdCampaign,
   type AiExplanationRecord,
@@ -176,6 +177,7 @@ export function AdminPage({
   const [isSavingAd, setIsSavingAd] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const [brokenPreviewUrl, setBrokenPreviewUrl] = useState<string | null>(null);
 
   // Watch Firebase auth & check admin privilege
   useEffect(() => {
@@ -286,6 +288,7 @@ export function AdminPage({
       const rows: AdCampaign[] = [];
       adsResult.value.forEach((docSnap) => {
         const d = docSnap.data() as Partial<AdCampaign> & {
+          image?: unknown;
           createdAt?: unknown;
           updatedAt?: unknown;
         };
@@ -293,9 +296,14 @@ export function AdminPage({
           id: docSnap.id,
           partner: typeof d.partner === 'string' ? d.partner : '',
           title: typeof d.title === 'string' ? d.title : '',
-          imageUrl: typeof d.imageUrl === 'string' ? d.imageUrl : '',
+          imageUrl:
+            typeof d.imageUrl === 'string'
+              ? d.imageUrl
+              : typeof d.image === 'string'
+                ? d.image
+                : '',
           link: typeof d.link === 'string' ? d.link : '',
-          levels: Array.isArray(d.levels) ? (d.levels as AqiLevelKey[]) : [],
+          levels: normalizeAdLevels(d.levels),
           active: d.active === true,
           views: typeof d.views === 'number' ? d.views : 0,
           clicks: typeof d.clicks === 'number' ? d.clicks : 0,
@@ -486,6 +494,7 @@ export function AdminPage({
     setPartner(ad.partner);
     setTitle(ad.title);
     setImageUrl(ad.imageUrl);
+    setBrokenPreviewUrl(null);
     setLink(ad.link);
     setSelectedLevels(ad.levels.length > 0 ? ad.levels : ['moderate']);
     setIsActive(ad.active);
@@ -888,7 +897,7 @@ export function AdminPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant/25 dark:border-slate-800 rounded-2xl p-5">
               <p className="text-xs font-medium text-on-surface-variant dark:text-slate-400">
-                Одоогийн дундаж AQI
+                Хотын дундаж агаарын бохирдол
               </p>
               <p
                 className={`text-3xl font-bold tabular-nums mt-2 ${
@@ -1077,10 +1086,25 @@ export function AdminPage({
                   type="text"
                   maxLength={1000}
                   value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://... эсвэл /assets/..."
+                  onChange={(e) => {
+                    setImageUrl(e.target.value);
+                    setBrokenPreviewUrl(null);
+                  }}
+                  placeholder="https://... эсвэл /ads/mask.png"
                   className="w-full bg-surface-container-low dark:bg-slate-800 border border-outline-variant/35 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-on-surface dark:text-slate-100 placeholder:text-outline focus:outline-none focus:border-primary"
                 />
+                {isSafeImageUrl(imageUrl) && brokenPreviewUrl !== imageUrl.trim() && (
+                  <div className="mt-2 rounded-xl overflow-hidden border border-outline-variant/25 dark:border-slate-700 bg-white max-h-40 flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imageUrl.trim()}
+                      alt={title || 'Зарын урьдчилсан харагдац'}
+                      referrerPolicy="no-referrer"
+                      onError={() => setBrokenPreviewUrl(imageUrl.trim())}
+                      className="max-h-40 w-full object-contain"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="space-y-1">
@@ -1218,7 +1242,19 @@ export function AdminPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant/15 dark:divide-slate-800 text-xs">
-                  {sortedAds.length === 0 ? (
+                  {isLoadingData && sortedAds.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={8}
+                        className="py-10 text-center text-sm text-on-surface-variant dark:text-slate-400"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <RefreshCw className="w-4 h-4 animate-spin text-primary" aria-hidden="true" />
+                          <span>Ачаалж байна...</span>
+                        </span>
+                      </td>
+                    </tr>
+                  ) : sortedAds.length === 0 ? (
                     <tr>
                       <td
                         colSpan={8}

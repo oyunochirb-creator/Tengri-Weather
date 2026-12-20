@@ -42,13 +42,13 @@ export function DetailsView({
   const aqiMeta = getAqiMeta(city.aqi);
 
   return (
-    <div className="relative max-w-5xl mx-auto px-4 md:px-6 pt-6 pb-28 md:pb-12 space-y-6">
+    <div className="relative max-w-5xl mx-auto px-3 sm:px-4 md:px-6 pt-3 md:pt-6 pb-24 md:pb-12 space-y-4 md:space-y-6">
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex items-center gap-2 text-lg font-bold text-on-surface dark:text-slate-100 hover:text-primary transition-colors cursor-pointer"
+          className="flex items-center gap-2 min-h-[44px] text-base sm:text-lg font-bold text-on-surface dark:text-slate-100 hover:text-primary transition-colors cursor-pointer"
         >
           <MapPin className="w-5 h-5 text-primary dark:text-blue-400" aria-hidden="true" />
           <span>{lang === 'mn' ? city.nameMn : city.nameEn}</span>
@@ -65,12 +65,12 @@ export function DetailsView({
       </div>
 
       {/* Main Content Split on Desktop */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
         {/* Hero Weather Card with Vibe Artwork */}
         <section
           className={`lg:col-span-5 relative overflow-hidden transition-all ${vibeMeta.heroFrameClass} dark:bg-slate-900 dark:border-slate-800`}
         >
-          <div className="relative w-full aspect-[4/3] overflow-hidden">
+          <div className="relative w-full aspect-[16/10] sm:aspect-[4/3] overflow-hidden">
             <Image
               src={vibeMeta.artwork}
               alt={vibeMeta.title}
@@ -96,31 +96,31 @@ export function DetailsView({
             </div>
           </div>
 
-          <div className="p-4 flex justify-center">
-            <div className="flex items-center gap-3 text-xs font-medium text-on-surface-variant dark:text-slate-300 bg-surface-container-low dark:bg-slate-800 px-4 py-2 rounded-full border border-outline-variant/25 dark:border-slate-700 tabular-nums">
+          <div className="p-3.5 md:p-4 flex justify-center">
+            <div className="flex items-center gap-3 text-xs font-medium text-on-surface-variant dark:text-slate-300 tabular-nums">
               <span>
-                {lang === 'mn' ? 'Хамгийн их:' : 'High:'} {formatTemp(city.highC, tempUnit)}
+                {lang === 'mn' ? 'Их:' : 'High:'} {formatTemp(city.highC, tempUnit)}
               </span>
-              <span aria-hidden="true">•</span>
+              <span aria-hidden="true">·</span>
               <span>
-                {lang === 'mn' ? 'Хамгийн бага:' : 'Low:'} {formatTemp(city.lowC, tempUnit)}
+                {lang === 'mn' ? 'Бага:' : 'Low:'} {formatTemp(city.lowC, tempUnit)}
               </span>
             </div>
           </div>
         </section>
 
         {/* 6-Card Weather Metrics Bento Grid */}
-        <section className="lg:col-span-7 space-y-3.5">
-          <h2 className="text-lg font-semibold text-on-surface dark:text-slate-100 px-1">
+        <section className="lg:col-span-7 space-y-3">
+          <h2 className="text-base md:text-lg font-semibold text-on-surface dark:text-slate-100 px-1">
             {lang === 'mn'
               ? 'Цаг агаарын дэлгэрэнгүй үзүүлэлтүүд'
               : 'Detailed Atmospheric Metrics'}
           </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-3.5">
             {/* Wind Speed */}
             <div
-              className={`p-4 flex flex-col justify-between min-h-[132px] ${vibeMeta.cardClass} dark:bg-slate-900 dark:border-slate-800`}
+              className={`p-3.5 md:p-4 flex flex-col justify-between min-h-[116px] md:min-h-[132px] ${vibeMeta.cardClass} dark:bg-slate-900 dark:border-slate-800`}
             >
               <div className="flex items-center justify-between text-on-surface-variant dark:text-slate-400">
                 <span className="text-xs font-semibold">
@@ -186,13 +186,13 @@ export function DetailsView({
             >
               <div className="flex items-center justify-between text-on-surface-variant dark:text-slate-400">
                 <span className="text-xs font-semibold">
-                  {lang === 'mn' ? 'Агаарын чанар' : 'Air Quality'}
+                  {lang === 'mn' ? 'Агаарын бохирдол' : 'Air Pollution'}
                 </span>
                 <Leaf className={`w-4 h-4 ${aqiMeta.textClass}`} aria-hidden="true" />
               </div>
               <div>
                 <div className="text-2xl font-semibold text-on-surface dark:text-slate-100 tabular-nums">
-                  AQI {city.aqi}
+                  {city.aqi}
                 </div>
                 <div className={`text-xs mt-1 font-medium ${aqiMeta.textClass}`}>
                   {lang === 'mn' ? aqiMeta.labelMn : aqiMeta.labelEn}

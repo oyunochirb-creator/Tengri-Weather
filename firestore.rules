@@ -100,6 +100,9 @@ service cloud.firestore {
         data.title.size() <= 200 &&
         data.imageUrl is string &&
         data.imageUrl.size() <= 1000 &&
+        (data.imageUrl == '' ||
+          data.imageUrl.matches('^https?://.*') ||
+          data.imageUrl.matches('^/[^/].*')) &&
         data.link is string &&
         data.link.size() > 0 &&
         data.link.size() <= 1000 &&
@@ -188,7 +191,7 @@ service cloud.firestore {
       allow delete: if isValidId(readingId) && isAdmin();
     }
 
-    // Partner advertisements: admins manage content/active state (no manual views/clicks edit, no delete); public tracks +1 views/clicks
+    // Partner advertisements: active ads are publicly readable; public can only increment views or clicks by exact +1; no deletes
     match /ads/{adId} {
       allow get: if isValidId(adId) && (existing().active == true || isAdmin());
       allow list: if (isAdmin() && request.query.limit != null && request.query.limit <= 100) ||
@@ -215,17 +218,31 @@ service cloud.firestore {
         ) ||
         (
           existing().active == true &&
-          incoming().updatedAt == request.time &&
           (
             (
-              incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt']) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['views']) &&
               incoming().views is int &&
               incoming().views == existing().views + 1
             ) ||
             (
-              incoming().diff(existing()).affectedKeys().hasOnly(['clicks', 'updatedAt']) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['clicks']) &&
               incoming().clicks is int &&
               incoming().clicks == existing().clicks + 1
+            ) ||
+            (
+              incoming().updatedAt == request.time &&
+              (
+                (
+                  incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt']) &&
+                  incoming().views is int &&
+                  incoming().views == existing().views + 1
+                ) ||
+                (
+                  incoming().diff(existing()).affectedKeys().hasOnly(['clicks', 'updatedAt']) &&
+                  incoming().clicks is int &&
+                  incoming().clicks == existing().clicks + 1
+                )
+              )
             )
           )
         )

@@ -17,6 +17,10 @@ import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { AnimatePresence, motion } from 'motion/react';
 import { getAqiMeta, type AirApiResponse, type LiveAirStation } from '@/lib/aqi';
 import {
+  findNearestStation,
+  type LatLngPoint,
+} from '@/lib/geo';
+import {
   auth,
   db,
   googleProvider,
@@ -26,6 +30,11 @@ import {
   PRIMARY_ADMIN_UID,
   testFirestoreConnection,
 } from '@/lib/firebase';
+import {
+  mergeLiveWeatherIntoCity,
+  type LiveCityWeather,
+  type WeatherApiResponse,
+} from '@/lib/weather-api';
 import {
   MONGOLIA_CITIES,
   UB_STATIONS,
@@ -60,9 +69,26 @@ function getHashServerSnapshot() {
   return '';
 }
 
+const FALLBACK_UB_COORDS: Record<string, { lat: number; lon: number }> = {
+  'baruun-4-zam': { lat: 47.917, lon: 106.893 },
+  bayankhoshuu: { lat: 47.959, lon: 106.824 },
+  tolgoit: { lat: 47.916, lon: 106.798 },
+  'bukhiin-urguu': { lat: 47.918, lon: 106.935 },
+  '100-ail': { lat: 47.934, lon: 106.921 },
+  amgalan: { lat: 47.912, lon: 106.993 },
+  muis: { lat: 47.921, lon: 106.918 },
+  'misheel-expo': { lat: 47.893, lon: 106.874 },
+  nisekh: { lat: 47.861, lon: 106.794 },
+  zaisan: { lat: 47.882, lon: 106.915 },
+};
+
 function toFallbackLiveStations(): LiveAirStation[] {
   return UB_STATIONS.map((s, idx) => {
     const meta = getAqiMeta(s.aqi);
+    const coords = FALLBACK_UB_COORDS[s.id] ?? {
+      lat: 47.9185 + (idx - 4) * 0.006,
+      lon: 106.9177 + (idx - 4) * 0.012,
+    };
     return {
       id: s.id,
       uid: idx + 1,
@@ -75,8 +101,8 @@ function toFallbackLiveStations(): LiveAirStation[] {
       level: meta.key,
       levelMn: meta.labelMn,
       levelEn: meta.labelEn,
-      lat: 47.918,
-      lon: 106.917,
+      lat: coords.lat,
+      lon: coords.lon,
       mapX: s.mapX,
       mapY: s.mapY,
       pm25: s.pm25,
@@ -89,7 +115,11 @@ function toFallbackLiveStations(): LiveAirStation[] {
   });
 }
 
-export function TengerApp() {
+interface TengerAppProps {
+  mapsApiKey?: string;
+}
+
+export function TengerApp({ mapsApiKey = '' }: TengerAppProps) {
   const currentHash = useSyncExternalStore(
     subscribeHash,
     getHashSnapshot,
@@ -115,15 +145,73 @@ export function TengerApp() {
   const [airData, setAirData] = useState<AirApiResponse | null>(null);
   const [isAirLoading, setIsAirLoading] = useState(true);
   const [airError, setAirError] = useState<string | null>(null);
+  const [weatherData, setWeatherData] = useState<WeatherApiResponse | null>(null);
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const [quotaExceeded, setQuotaExceeded] = useState(false);
+  const [userLocation, setUserLocation] = useState<LatLngPoint | null>(null);
+  const [userWeather, setUserWeather] = useState<LiveCityWeather | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onQuotaExceeded = () => setQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+
+    const w = window as unknown as {
+      gm_authFailure?: () => void;
+    };
+    const prevAuthFailure = w.gm_authFailure;
+    w.gm_authFailure = () => {
+      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+      if (typeof prevAuthFailure === 'function') {
+        prevAuthFailure();
+      }
+    };
+
+    const origConsoleError = console.error;
+    console.error = (...args: unknown[]) => {
+      const joined = args
+        .map((item) => (typeof item === 'string' ? item : ''))
+        .join(' ');
+      if (
+        joined.includes('OverQuotaMapError') ||
+        joined.includes('QuotaExceededError') ||
+        joined.includes('RESOURCE_EXHAUSTED')
+      ) {
+        window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+      }
+      origConsoleError.apply(console, args);
+    };
+
+    return () => {
+      window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+      w.gm_authFailure = prevAuthFailure;
+      console.error = origConsoleError;
+    };
+  }, []);
+
+  const fetchWeather = useCallback(async () => {
+    try {
+      const response = await fetch('/api/weather', { cache: 'no-store' });
+      if (!response.ok) return;
+      const data = (await response.json()) as WeatherApiResponse;
+      if (data && data.cities) {
+        setWeatherData(data);
+      }
+    } catch {
+      // Keep previous or default weather snapshot if Open-Meteo is unreachable
+    }
+  }, []);
+
   const fetchAir = useCallback(async () => {
     setIsAirLoading(true);
     setAirError(null);
+    void fetchWeather();
     try {
       const response = await fetch('/api/air', { cache: 'no-store' });
       if (!response.ok) {
@@ -138,7 +226,7 @@ export function TengerApp() {
     } finally {
       setIsAirLoading(false);
     }
-  }, []);
+  }, [fetchWeather]);
 
   useEffect(() => {
     let active = true;
@@ -164,7 +252,20 @@ export function TengerApp() {
         }
       }
     };
+    const loadInitialWeather = async () => {
+      try {
+        const response = await fetch('/api/weather', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = (await response.json()) as WeatherApiResponse;
+        if (active && data && data.cities) {
+          setWeatherData(data);
+        }
+      } catch {
+        // Keep default snapshot if Open-Meteo is unreachable
+      }
+    };
     void loadInitial();
+    void loadInitialWeather();
     void testFirestoreConnection();
     return () => {
       active = false;
@@ -284,17 +385,101 @@ export function TengerApp() {
     return liveStations[0]?.id ?? 'baruun-4-zam';
   }, [liveStations, selectedStationId]);
 
-  const activeCity = useMemo(() => {
-    const baseCity =
-      MONGOLIA_CITIES.find((c) => c.id === selectedCityId) ?? MONGOLIA_CITIES[0];
-    if (baseCity.id === 'ulaanbaatar' && airData && airData.avgAqi > 0) {
-      return {
-        ...baseCity,
-        aqi: airData.avgAqi,
-      };
+  const handleLocateUser = useCallback(() => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocationError(
+        lang === 'mn'
+          ? 'Таны хөтөч байршил тодорхойлохыг дэмжихгүй байна.'
+          : 'Geolocation is not supported by your browser.'
+      );
+      return;
     }
-    return baseCity;
-  }, [selectedCityId, airData]);
+    setIsLocating(true);
+    setLocationError(null);
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const point: LatLngPoint = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        };
+        setUserLocation(point);
+
+        const nearest = findNearestStation(point, liveStations);
+        if (nearest) {
+          setSelectedStationId(nearest.station.id);
+        }
+
+        try {
+          const res = await fetch(
+            `/api/weather?lat=${encodeURIComponent(point.lat.toFixed(4))}&lon=${encodeURIComponent(point.lng.toFixed(4))}`,
+            { cache: 'no-store' }
+          );
+          if (res.status === 429) {
+            window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+          }
+          if (res.ok) {
+            const payload = (await res.json()) as { weather?: LiveCityWeather };
+            if (payload.weather) {
+              setUserWeather(payload.weather);
+            }
+          }
+        } catch {
+          // Keep UB live weather snapshot if coordinate fetch fails
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (err) => {
+        setIsLocating(false);
+        setLocationError(
+          err.code === err.PERMISSION_DENIED
+            ? lang === 'mn'
+              ? 'Байршил хандах зөвшөөрөл өгөөгүй байна. Улаанбаатарын төвийг харуулж байна.'
+              : 'Location permission denied. Showing Ulaanbaatar center.'
+            : lang === 'mn'
+              ? 'Байршил тодорхойлох боломжгүй байна. Дахин оролдоно уу.'
+              : 'Unable to determine your location. Please try again.'
+        );
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000,
+      }
+    );
+  }, [lang, liveStations]);
+
+  const handleClearUserLocation = useCallback(() => {
+    setUserLocation(null);
+    setUserWeather(null);
+    setLocationError(null);
+  }, []);
+
+  const liveCities = useMemo(() => {
+    return MONGOLIA_CITIES.map((baseCity) => {
+      const merged = mergeLiveWeatherIntoCity(
+        baseCity,
+        weatherData?.cities[baseCity.id]
+      );
+      if (baseCity.id === 'ulaanbaatar' && airData && airData.avgAqi > 0) {
+        return {
+          ...merged,
+          aqi: airData.avgAqi,
+        };
+      }
+      return merged;
+    });
+  }, [weatherData, airData]);
+
+  const activeCity = useMemo(() => {
+    return (
+      liveCities.find((c) => c.id === selectedCityId) ?? liveCities[0]
+    );
+  }, [liveCities, selectedCityId]);
+
+  const ubLiveCity = liveCities[0];
+  const isWeatherLive = Boolean(weatherData?.cities.ulaanbaatar);
 
   const activeVibeMeta = VIBE_OPTIONS.find((v) => v.id === vibe) ?? VIBE_OPTIONS[0];
 
@@ -337,6 +522,25 @@ export function TengerApp() {
       data-vibe={vibe}
       className={`min-h-screen bg-surface dark:bg-slate-950 text-on-surface dark:text-slate-100 transition-colors duration-300 ${activeVibeMeta.canvasClass}`}
     >
+      {quotaExceeded && (
+        <div
+          role="alert"
+          className="sticky top-0 z-50 bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs text-center"
+        >
+          {lang === 'mn'
+            ? 'Google Maps-ийн үнэгүй квот дууссан байна. '
+            : 'Google Maps free quota limit has been reached. '}
+          <a
+            href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline font-semibold"
+          >
+            {lang === 'mn' ? 'Квот сэргээх заавар' : 'Learn how to resolve quota errors'}
+          </a>
+        </div>
+      )}
+
       <TopNavBar
         activeView={activeView}
         onSelectView={setActiveView}
@@ -356,6 +560,7 @@ export function TengerApp() {
           >
             {activeView === 'dashboard' && (
               <WebDashboardView
+                mapsApiKey={mapsApiKey}
                 stations={liveStations}
                 airData={airData}
                 isAirLoading={isAirLoading}
@@ -363,12 +568,18 @@ export function TengerApp() {
                 onRefreshAir={fetchAir}
                 selectedStationId={resolvedStationId}
                 onSelectStation={setSelectedStationId}
+                userLocation={userLocation}
+                userWeather={userWeather}
+                isLocating={isLocating}
+                onLocateUser={handleLocateUser}
                 tempUnit={tempUnit}
                 lang={lang}
                 vibe={vibe}
                 onOpenProducts={handleOpenProducts}
                 onOpenSearch={() => setIsSearchOpen(true)}
                 onOpenHomeView={() => setActiveView('home')}
+                ubWeather={ubLiveCity}
+                isWeatherLive={isWeatherLive}
               />
             )}
 
@@ -397,13 +608,23 @@ export function TengerApp() {
 
             {activeView === 'map' && (
               <MapView
-                selectedCityId={selectedCityId}
-                onSelectCity={setSelectedCityId}
+                mapsApiKey={mapsApiKey}
+                stations={liveStations}
+                selectedStationId={resolvedStationId}
+                onSelectStation={setSelectedStationId}
+                ubWeather={ubLiveCity}
+                isWeatherLive={isWeatherLive}
+                userLocation={userLocation}
+                userWeather={userWeather}
+                isLocating={isLocating}
+                locationError={locationError}
+                onLocateUser={handleLocateUser}
+                onClearUserLocation={handleClearUserLocation}
                 tempUnit={tempUnit}
                 lang={lang}
                 vibe={vibe}
                 onOpenSearch={() => setIsSearchOpen(true)}
-                onOpenHome={() => setActiveView('home')}
+                onOpenDashboard={() => setActiveView('dashboard')}
               />
             )}
 
@@ -451,6 +672,7 @@ export function TengerApp() {
       <SearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
+        cities={liveCities}
         selectedCityId={selectedCityId}
         selectedStationId={resolvedStationId}
         stations={liveStations}

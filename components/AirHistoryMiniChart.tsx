@@ -66,8 +66,8 @@ export function AirHistoryMiniChart({
           <BarChart3 className="w-4 h-4 text-primary dark:text-blue-400 shrink-0" aria-hidden="true" />
           <h3 className="text-sm font-semibold text-on-surface dark:text-slate-100">
             {lang === 'mn'
-              ? 'Сүүлийн 24 цагийн дундаж AQI'
-              : '24-Hour Average AQI History'}
+              ? 'Хотын дундаж агаарын бохирдол (24 цаг)'
+              : 'City Avg Air Pollution (24h)'}
           </h3>
         </div>
 
@@ -76,7 +76,7 @@ export function AirHistoryMiniChart({
             <span className="font-semibold text-on-surface dark:text-slate-100">
               {formatClock(activePoint.at)} ·{' '}
               <span className={activeMeta.textClass}>
-                AQI {activePoint.avgAqi} ({lang === 'mn' ? activeMeta.labelMn : activeMeta.labelEn})
+                {activePoint.avgAqi} ({lang === 'mn' ? activeMeta.labelMn : activeMeta.labelEn})
               </span>
             </span>
           ) : (
@@ -102,7 +102,11 @@ export function AirHistoryMiniChart({
           <div
             className="h-24 flex items-end gap-1.5 pt-2 px-1 border-b border-outline-variant/25 dark:border-slate-800"
             role="list"
-            aria-label={lang === 'mn' ? '24 цагийн AQI график' : '24-hour AQI chart'}
+            aria-label={
+              lang === 'mn'
+                ? '24 цагийн хотын дундаж агаарын бохирдлын график'
+                : '24-hour city average air pollution chart'
+            }
           >
             {visiblePoints.map((point, idx) => {
               const meta = getAqiMeta(point.avgAqi);
@@ -122,8 +126,8 @@ export function AirHistoryMiniChart({
                   onMouseLeave={() => setHoveredIdx(null)}
                   onFocus={() => setHoveredIdx(idx)}
                   onBlur={() => setHoveredIdx(null)}
-                  title={`${formatClock(point.at)} · AQI ${point.avgAqi}`}
-                  aria-label={`${formatClock(point.at)} AQI ${point.avgAqi}`}
+                  title={`${formatClock(point.at)} · ${point.avgAqi}`}
+                  aria-label={`${formatClock(point.at)} · ${point.avgAqi}`}
                   className="flex-1 h-full flex flex-col justify-end items-center group cursor-pointer focus:outline-none"
                 >
                   <div

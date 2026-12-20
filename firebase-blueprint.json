@@ -188,11 +188,13 @@
         "imageUrl": {
           "type": "string",
           "maxLength": 1000,
-          "description": "Public HTTPS or local asset URL for the ad creative."
+          "pattern": "^(|https?://.*|/[^/].*)$",
+          "description": "Public HTTPS/HTTP or local relative asset URL (e.g., /ads/mask.png) for the ad creative."
         },
         "link": {
           "type": "string",
           "maxLength": 1000,
+          "pattern": "^https?://.*",
           "description": "Destination HTTPS/HTTP URL opened on click."
         },
         "levels": {

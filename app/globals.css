@@ -58,7 +58,7 @@
 
   --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-mongolian: var(--font-mongolian), "Mongolian Baiti", "Noto Sans Mongolian", sans-serif;
+  --font-mongolian: "Noto Sans Mongolian", "Mongolian Baiti", sans-serif;
 }
 
 .mongol-script-vertical {

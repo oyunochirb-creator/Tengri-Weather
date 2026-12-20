@@ -8,6 +8,7 @@ import {
   getAqiMeta,
   MONGOLIA_CITIES,
   UB_STATIONS,
+  type CityWeather,
   type LangCode,
   type TempUnit,
 } from '@/lib/weather-data';
@@ -15,6 +16,7 @@ import {
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
+  cities?: CityWeather[];
   selectedCityId: string;
   selectedStationId: string;
   stations?: LiveAirStation[];
@@ -27,6 +29,7 @@ interface SearchModalProps {
 export function SearchModal({
   isOpen,
   onClose,
+  cities,
   selectedCityId,
   selectedStationId,
   stations,
@@ -37,6 +40,11 @@ export function SearchModal({
 }: SearchModalProps) {
   const [query, setQuery] = useState('');
 
+  const cityPool = useMemo(
+    () => (cities && cities.length > 0 ? cities : MONGOLIA_CITIES),
+    [cities]
+  );
+
   const stationPool = useMemo(
     () => (stations && stations.length > 0 ? stations : UB_STATIONS),
     [stations]
@@ -44,14 +52,14 @@ export function SearchModal({
 
   const filteredCities = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return MONGOLIA_CITIES;
-    return MONGOLIA_CITIES.filter(
+    if (!q) return cityPool;
+    return cityPool.filter(
       (c) =>
         c.nameMn.toLowerCase().includes(q) ||
         c.nameEn.toLowerCase().includes(q) ||
         c.regionMn.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, cityPool]);
 
   const filteredStations = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -143,7 +151,7 @@ export function SearchModal({
           {/* UB Stations */}
           <div className="space-y-2">
             <h3 className="text-xs font-semibold text-on-surface-variant dark:text-slate-400">
-              {lang === 'mn' ? 'Улаанбаатар AQI станцууд' : 'Ulaanbaatar AQI Stations'}
+              {lang === 'mn' ? 'Улаанбаатарын агаарын бохирдлын станцууд' : 'Ulaanbaatar Air Pollution Stations'}
             </h3>
             <div className="space-y-1.5">
               {filteredStations.map((station) => {
@@ -175,7 +183,7 @@ export function SearchModal({
                       </div>
                     </div>
                     <span className={`px-2 py-0.5 rounded text-xs font-semibold tabular-nums ${meta.badgeClass}`}>
-                      AQI {station.aqi}
+                      {station.aqi}
                     </span>
                   </button>
                 );

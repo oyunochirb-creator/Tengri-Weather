@@ -416,7 +416,8 @@ export function ProfileVibeView({
                   {lang === 'mn' ? 'Идэвхтэй хэв маяг' : 'Active Vibe'}
                 </span>
                 <span className="text-sm font-bold tabular-nums text-white">
-                  AQI {city.aqi} · {lang === 'mn' ? aqiMeta.labelMn : aqiMeta.labelEn}
+                  {lang === 'mn' ? 'Бохирдол' : 'Air Pollution'} {city.aqi} ·{' '}
+                  {lang === 'mn' ? aqiMeta.labelMn : aqiMeta.labelEn}
                 </span>
               </div>
             </div>
